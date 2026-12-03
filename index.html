@@ -212,7 +212,7 @@ section > .lead { margin-bottom: 36px; }
 </head>
 <body class="home">
 <div class="bar"><nav><a class="brand" href="./"><img src="logo.png" alt="">Kairos</a><a href="#how">How it works</a>
-<a href="#groups">Groups</a><a href="support/">Support</a><a class="pill" href="https://testflight.apple.com/join/U346EgSp">Join the beta</a></nav></div>
+<a href="#groups">Groups</a><a href="support/">Support</a><a class="pill" href="https://testflight.apple.com/join/U346EgSp" data-join>Join the beta</a></nav></div>
 <main>
 
 <div class="top">
@@ -221,7 +221,7 @@ section > .lead { margin-bottom: 36px; }
     <h1>Stop tracking hours.<br>Start tracking <em>focus.</em></h1>
     <p class="lead">Kairos records each study session with your iPhone's front camera and turns it into a
     time-lapse and a Focus Score out of 100: a measure of how much of that time you spent on task.</p>
-    <div class="ctas"><a class="join" href="https://testflight.apple.com/join/U346EgSp">Join the beta</a><a class="ghost" href="#how">How it works ↓</a></div>
+    <div class="ctas"><a class="join" href="https://testflight.apple.com/join/U346EgSp" data-join>Join the beta</a><a class="ghost" href="#how">How it works ↓</a></div>
     <p class="small">Free on TestFlight. Requires iOS 26 or later. <a href="beta/">How to join</a></p>
   </div>
   <div class="lit" style="justify-self:center;width:100%;max-width:420px">
@@ -321,7 +321,7 @@ section > .lead { margin-bottom: 36px; }
   <img class="hero" src="logo.png" alt="Kairos app icon: a glass ring with one bright point of light">
   <h2>Measure your next<br>study session.</h2>
   <p class="lead">Kairos is free on iPhone during the beta.</p>
-  <div class="ctas"><a class="join" href="https://testflight.apple.com/join/U346EgSp">Join the beta</a></div>
+  <div class="ctas"><a class="join" href="https://testflight.apple.com/join/U346EgSp" data-join>Join the beta</a></div>
   <p class="small">Free on TestFlight. Requires iOS 26 or later. <a href="beta/">How to join</a></p>
 </div>
 
@@ -341,6 +341,16 @@ section > .lead { margin-bottom: 36px; }
     };
     requestAnimationFrame(step);
   }
+})();
+</script>
+<script>
+(function () {
+  var ua = navigator.userAgent, apps = [[/Instagram/, "Instagram"], [/FBAN|FBAV|FB_IAB/, "Facebook"], [/Snapchat/, "Snapchat"],
+    [/musical_ly|Bytedance|TikTok/, "TikTok"], [/LinkedInApp/, "LinkedIn"], [/Twitter/, "X"]], inApp = false;
+  for (var i = 0; i < apps.length; i++) if (apps[i][0].test(ua)) inApp = true;
+  if (/iPhone|iPod/.test(ua) && !inApp) return;
+  var links = document.querySelectorAll("a[data-join]");
+  for (var j = 0; j < links.length; j++) links[j].href = "beta/";
 })();
 </script>
 </body>
