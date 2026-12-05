@@ -2,74 +2,225 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kairos support</title>
+<meta name="description" content="Help with Kairos: contact, deleting your account, uploads, reporting and blocking.">
+<meta name="theme-color" content="#000000">
 <link rel="icon" type="image/png" href="../favicon.png">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <style>
-:root { color-scheme: dark; --bg: #000; --card: #0B0812; --purple: #7B3FF2; --glow: #B48CFF;
-  --text: #fff; --text2: rgba(255,255,255,.6); --track: rgba(255,255,255,.08); }
+:root { color-scheme: dark;
+  --bg: #000; --raised: #0B0812; --ink: #fff; --ink-2: rgba(255,255,255,.78); --muted: rgba(255,255,255,.6);
+  --line: rgba(255,255,255,.12); --track: rgba(255,255,255,.08);
+  --violet: #7B3FF2; --violet-deep: #2A0E5C; --lavender: #B48CFF;
+  --f-text: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+  --f-round: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, sans-serif;
+  --t-h1: clamp(40px, 2.6vw + 30px, 72px); --t-h2: clamp(30px, 1.25vw + 25px, 48px); --t-h3: clamp(20px, .4vw + 18px, 24px);
+  --t-lead: clamp(18px, .2vw + 17px, 20px); --t-body: 17px; --t-small: 15px; --t-label: 13px;
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px; --s-8: 64px; --s-9: 96px;
+  --r-card: 28px; --r-tile: 22px; --r-sm: 12px;
+  --nav: 72px; --padt: 120px; --padb: 72px; --gut: 80px;
+  /* Motion (Dec 4, 2026): one strong ease-out for anything arriving or answering, one ease-in-out for things that
+     travel on screen; no bounce. Hover in 150 ms, out 120 ms; press 160 ms; reveals 600 to 700 ms. */
+  --ease-out: cubic-bezier(.23, 1, .32, 1); --ease-in-out: cubic-bezier(.77, 0, .175, 1);
+  --ease: var(--ease-out); --ease-enter: var(--ease-out);
+  --t-in: 150ms; --t-out: 120ms; --t-press: 160ms; --t-reveal: 650ms; }
+@media (max-width: 1023px) { :root { --gut: 48px; } }
+@media (max-width: 639px) { :root { --nav: 56px; --padt: 96px; --padb: 48px; --gut: 24px; } }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--text);
-  font: 16px/1.6 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
-  -webkit-text-size-adjust: 100%; }
-main { max-width: 700px; margin: 0 auto; padding: 40px 16px 64px; }
-nav { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 32px; font-size: 15px; }
-nav a { color: var(--text2); text-decoration: none; }
-nav a[aria-current] { color: var(--text); }
-nav .brand { color: var(--text); font-weight: 600; margin-right: auto; display: inline-flex; align-items: center;
-  gap: 8px; font-family: ui-rounded, "SF Pro Rounded", -apple-system, sans-serif; }
-nav .brand img { width: 28px; height: 28px; }
-.hero { display: block; width: 112px; height: 112px; margin: 8px 0 20px; filter: drop-shadow(0 12px 36px rgba(123,63,242,.45)); }
-h1 { font-size: 32px; line-height: 1.2; margin: 0 0 8px; }
-h2 { font-size: 20px; margin: 36px 0 8px; }
-p, li { color: rgba(255,255,255,.85); }
-a { color: var(--glow); }
-strong { color: var(--text); }
-code { background: var(--track); padding: 1px 5px; border-radius: 5px; font-size: 14px; }
-hr { border: 0; border-top: 1px solid var(--track); margin: 28px 0; }
-ul { padding-left: 22px; }
-.table { overflow-x: auto; margin: 16px 0; }
-table { border-collapse: collapse; width: 100%; font-size: 14px; }
-th, td { text-align: left; vertical-align: top; padding: 10px; border-bottom: 1px solid var(--track); }
-th { color: var(--text2); font-weight: 600; }
-.card { background: linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,0) 60%), rgba(123,63,242,.2);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.18), inset 0 0 0 1px rgba(180,140,255,.22); border-radius: 22px; padding: 20px; margin: 24px 0; }
-.card p { margin: 0; }
+html, body { margin: 0; }
+html { scroll-padding-top: var(--nav); background: var(--bg); scrollbar-color: rgba(255,255,255,.22) var(--bg);
+  accent-color: var(--violet); caret-color: var(--lavender); }
+::selection { background: rgba(123,63,242,.6); color: #fff; }
+body { background: transparent; color: var(--ink); font: 400 var(--t-body)/1.6 var(--f-text); -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { font-weight: 600; margin: 0; text-wrap: balance; }
+h1 { font-size: var(--t-h1); line-height: 1.04; letter-spacing: -.03em; }
+h2 { font-size: var(--t-h2); line-height: 1.08; letter-spacing: -.022em; }
+h3 { font-size: var(--t-h3); line-height: 1.25; letter-spacing: -.01em; }
+p { margin: 0; text-wrap: pretty; }
+.lead { font-size: var(--t-lead); line-height: 1.55; color: var(--ink-2); max-width: 34em; }
+.muted { color: var(--muted); }
+.label { font: 500 var(--t-label)/1.3 var(--f-text); color: var(--muted); }
+.num { font-family: var(--f-round); font-variant-numeric: tabular-nums; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+/* A phrase that must not break across lines (Dec 4, 2026 polish: "148 Focus / Points", "2h / studied"). */
+.nw { white-space: nowrap; }
+strong { color: var(--ink); font-weight: 600; }
+.wrap { width: min(100% - 2 * var(--gut), 1280px); margin-inline: auto; }
+img { max-width: 100%; }
+
+/* Links: one look. A faint hairline at rest, a line that draws on hover. */
+a { color: var(--lavender); text-decoration: none; background: linear-gradient(currentColor, currentColor) 100% 100% / 0 1px no-repeat,
+  linear-gradient(rgba(180,140,255,.35), rgba(180,140,255,.35)) 0 100% / 100% 1px no-repeat;
+  transition: background-size var(--t-out) var(--ease-out), color var(--t-out) var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  a:hover { background-size: 100% 1px, 100% 1px; background-position: 0 100%, 0 100%; transition-duration: 200ms, var(--t-in); }
+  .nav__links a:hover, .foot-links a:hover { color: var(--ink); background-size: 100% 1px, 0 1px; }
+}
 a[href^="mailto:"] { overflow-wrap: anywhere; }
-@media (max-width: 360px) { nav { gap: 14px; } }
-.join { display: block; text-align: center; margin: 28px 0 12px; padding: 16px 24px; border-radius: 999px;
-  background: linear-gradient(180deg, rgba(255,255,255,.2), rgba(255,255,255,.02) 60%), rgba(123,63,242,.5);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.32), inset 0 0 0 1px rgba(180,140,255,.4), 0 0 40px rgba(123,63,242,.4);
-  color: var(--text); font-size: 18px; font-weight: 600; text-decoration: none; transition: background .2s; }
-.join:hover { background: linear-gradient(180deg, rgba(255,255,255,.24), rgba(255,255,255,.04) 60%), rgba(123,63,242,.6); }
-.join:active { background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,0) 60%), rgba(123,63,242,.68); }
-.note { color: var(--text2); font-size: 14px; text-align: center; margin: 0; }
-ol { padding-left: 22px; }
-footer { margin-top: 48px; color: var(--text2); font-size: 14px; }
+:focus-visible { outline: 2px solid var(--lavender); outline-offset: 3px; }
+/* The page's one background, fixed to the screen so nothing ever breaks between sections: the app's mesh of deep
+   purples on true black (MeshBackground), held still. 100lvh so it covers the screen under Safari's moving toolbars. */
+body::before { content: ""; position: fixed; left: 0; right: 0; top: 0; height: 100lvh; z-index: -1; pointer-events: none;
+  background: radial-gradient(58% 62% at 82% 18%, rgba(123,63,242,.22), transparent 70%),
+    radial-gradient(52% 60% at 4% 70%, rgba(42,14,92,.55), transparent 72%),
+    radial-gradient(60% 40% at 55% 105%, rgba(42,14,92,.38), transparent 70%), var(--bg); }
+.skip-link { position: absolute; left: var(--gut); top: -80px; z-index: 20; padding: 8px 14px; border-radius: 8px;
+  background: var(--ink); color: #000; background-image: none; }
+.skip-link:focus { top: 12px; }
+
+/* Buttons: one pair. The primary is violet-tinted glass (no glow), the secondary clear glass. */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 24px;
+  border: 0; border-radius: 999px; font: 500 16px/1 var(--f-text); color: var(--ink); cursor: pointer; white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  background-image: none; transition: background-color var(--t-out) var(--ease-out), box-shadow var(--t-out) var(--ease-out),
+    transform var(--t-press) var(--ease-out); }
+.btn--primary { background-color: rgba(123,63,242,.5);
+  box-shadow: inset 0 0 0 1px rgba(180,140,255,.5), inset 0 1px 0 rgba(255,255,255,.22); }
+.btn--secondary { background-color: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover { transition-duration: var(--t-in), var(--t-in), var(--t-press); }
+  .btn--primary:hover { background-color: rgba(123,63,242,.64); box-shadow: inset 0 0 0 1px rgba(180,140,255,.7), inset 0 1px 0 rgba(255,255,255,.26); }
+  .btn--secondary:hover { background-color: rgba(255,255,255,.13); box-shadow: inset 0 0 0 1px rgba(255,255,255,.26); }
+}
+.btn:active { transform: scale(.97); }
+.btn-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+
+/* One card: dark glass with a hairline rim and a lit top edge. .card--lit is the one highlighted state. */
+.card { position: relative; border-radius: var(--r-card); background: linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.015) 55%), rgba(123,63,242,.07);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.1), inset 0 1px 0 rgba(255,255,255,.12); }
+.card--lit { background: linear-gradient(180deg, rgba(255,255,255,.1), rgba(255,255,255,.02) 55%), rgba(123,63,242,.24);
+  box-shadow: inset 0 0 0 1px rgba(180,140,255,.32), inset 0 1px 0 rgba(255,255,255,.2); }
+
+/* The header and the footer, the same on every page. */
+header.nav { position: fixed; inset: 0 0 auto; z-index: 10; height: var(--nav); background: rgba(0,0,0,.62);
+  -webkit-backdrop-filter: saturate(1.4) blur(18px); backdrop-filter: saturate(1.4) blur(18px); border-bottom: 1px solid rgba(255,255,255,.08); }
+header.nav .wrap { height: 100%; display: flex; align-items: center; gap: 32px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); font: 600 20px/1 var(--f-round);
+  letter-spacing: -.01em; background-image: none; margin-right: auto; }
+.brand img { width: 30px; height: 30px; border-radius: 7px; }
+.brand { min-height: 44px; }
+.nav__links { display: flex; gap: 28px; }
+.nav__links a, .foot-links a { color: var(--muted); font-size: 15px; font-weight: 500; background-size: 0 1px, 0 1px; }
+/* Dec 4, 2026 (motion): the header is clear over the top of the page and turns to glass once the page moves under it
+   (state, 240 ms); on the home page the link to the section on screen is lit, its underline drawing in from the left. */
+header.nav { transition: background-color 240ms var(--ease-out), border-color 240ms var(--ease-out); }
+html.at-top header.nav { background-color: rgba(0,0,0,0); border-bottom-color: transparent; }
+.nav__links a { transition: background-size 240ms var(--ease-out), color 240ms var(--ease-out); }
+.nav__links a.is-current { color: var(--ink); background-position: 0 100%, 0 100%; background-size: 100% 1px, 0 1px; }
+.nav__links a[aria-current] { color: var(--ink); background-size: 100% 1px, 0 1px; }
+header.nav .btn { height: 44px; padding: 0 20px; font-size: 15px; }
+@media (max-width: 899px) { .nav__links { display: none; } }
+.site-foot { padding: var(--s-7) 0; border-top: 1px solid var(--line); }
+.foot-row { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; }
+.foot-links { display: flex; flex-wrap: wrap; gap: 12px 28px; margin-left: auto; }
+.legal { margin-top: var(--s-5); color: var(--muted); font-size: var(--t-small); }
+@media (max-width: 639px) { .foot-links { margin-left: 0; width: 100%; } .foot-links a { padding: 10px 0; } }
+
+/* Reading pages: support, privacy, terms, beta, join. */
+main.doc { padding: calc(var(--nav) + var(--s-8)) 0 var(--s-9); }
+.measure { max-width: 38em; }
+/* Dec 4, 2026 (polish): centered on wide screens; flush left it left two thirds of the page empty. */
+main.doc .measure { margin-inline: auto; }
+.doc h1 { font-size: clamp(34px, 1.4vw + 28px, 52px); margin-bottom: var(--s-5); }
+.doc h2 { font-size: clamp(22px, .5vw + 20px, 28px); letter-spacing: -.015em; margin: var(--s-7) 0 var(--s-3); }
+.doc p, .doc li { color: var(--ink-2); }
+.doc p + p, .doc ul + p, .doc p + ul, .doc p + ol { margin-top: var(--s-4); }
+.doc ul, .doc ol { padding-left: 22px; margin: var(--s-4) 0 0; }
+.doc li + li { margin-top: var(--s-2); }
+.doc hr { border: 0; border-top: 1px solid var(--line); margin: var(--s-7) 0; }
+.doc code { background: var(--track); padding: 1px 6px; border-radius: 6px; font-size: 15px; }
+.doc .icon-hero { display: block; width: 96px; height: 96px; margin-bottom: var(--s-6); border-radius: 22px; }
+.doc .card { padding: var(--s-5); margin-top: var(--s-6); }
+.doc .card p { color: var(--ink-2); }
+.doc .btn-row { margin-top: var(--s-6); }
+.table { overflow-x: auto; margin: var(--s-5) 0; }
+table { border-collapse: collapse; width: 100%; font-size: var(--t-small); }
+th, td { text-align: left; vertical-align: top; padding: 12px 10px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 500; }
+/* Dec 4, 2026 (polish): on phones each row becomes a block with its column names, instead of three columns of cells up
+   to 25 lines tall. */
+@media (max-width: 639px) {
+  .table thead { display: none; }
+  .table table, .table tbody, .table tr, .table td { display: block; }
+  .table tr { padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .table td { padding: 3px 0; border: 0; }
+  .table td::before { content: attr(data-label); display: block; color: var(--muted); font-size: 13px; font-weight: 500; }
+}
+.note { color: var(--muted); font-size: var(--t-small); margin-top: var(--s-4); }
+.note a { display: inline-block; padding: 12px 0; margin: -12px 0; background-position: 0 calc(100% - 11px), 0 calc(100% - 11px); color: var(--muted); background-image: linear-gradient(currentColor, currentColor), linear-gradient(rgba(255,255,255,.3), rgba(255,255,255,.3)); }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+  .doc--enter .measure > * { animation: rise 600ms var(--ease-out) both; }
+  .doc--enter .measure > :nth-child(2) { animation-delay: 60ms; }
+  .doc--enter .measure > :nth-child(3) { animation-delay: 120ms; }
+  .doc--enter .measure > :nth-child(4) { animation-delay: 170ms; }
+  .doc--enter .measure > :nth-child(5) { animation-delay: 210ms; }
+  .doc--enter .measure > :nth-child(n+6) { animation-delay: 240ms; }
+}
+@keyframes fade-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .btn:active, .seg__btn:active { transform: none; }
+  .seg__thumb { transition: none; }
+  .doc--enter .measure > * { animation: fade-in 200ms linear both; }
+}
 </style>
+<script>document.addEventListener('touchstart',function(){},{passive:true})</script>
 </head>
 <body>
-<main>
-<nav><a class="brand" href="../"><img src="../logo.png" alt="">Kairos</a><a href="../support/" aria-current="page">Support</a><a href="../privacy/">Privacy</a><a href="../terms/">Terms</a></nav>
-<img class="hero" src="../logo.png" alt="Kairos app icon: a glass ring with one bright point of light">
+<header class="nav"><div class="wrap"><a class="skip-link" href="#top">Skip to content</a><a class="brand" href="../"><img src="../logo.png" alt="" width="30" height="30">Kairos</a><nav class="nav__links" aria-label="Main"><a href="../#how">How it works</a><a href="../#score">Focus Score</a><a href="../#groups">Groups</a><a href="../support/" aria-current="page">Support</a></nav><a class="btn btn--primary" href="https://testflight.apple.com/join/U346EgSp" data-join="../beta/">Join the beta</a></div></header>
+<main id="top" class="doc"><div class="wrap"><div class="measure">
+<img class="icon-hero" width="96" height="96" src="../logo.png" alt="Kairos app icon: a glass ring with one bright point of light">
 <h1>Kairos support</h1>
-<p>Kairos records a time-lapse while you study and gives you a Focus Score. It works without an account, and
-without one, nothing leaves your iPhone.</p>
+<p class="lead">Kairos records a time-lapse while you study and gives you a Focus Score. It works without an account,
+and without one, nothing leaves your iPhone.</p>
 <div class="card"><p>For questions, bug reports or to report a user, email <a href="mailto:kairos.support101@gmail.com">kairos.support101@gmail.com</a>. Reports are reviewed within
 24 hours.</p></div>
 <h2>Common questions</h2>
 <ul>
 <li><strong>Delete your account:</strong> Settings → Account → Delete account. It removes everything you uploaded.</li>
-<li><strong>Stop uploading sessions:</strong> turn off "Count my sessions" in Settings → Account.</li>
-<li><strong>Report or block someone:</strong> press and hold their name on a group's leaderboard.</li>
+<li><strong>Stop uploading sessions:</strong> turn off “Count my sessions” in Settings → Account.</li>
+<li><strong>Report or block someone:</strong> press and hold their name on a group’s leaderboard.</li>
 <li><strong>Delete a session:</strong> press and hold it in History. Videos are stored only on your iPhone.</li>
 <li><strong>Camera or Photos access:</strong> iOS Settings → Kairos. Kairos can only add to Photos, never read it.</li>
 </ul>
 <h2>Legal</h2>
 <p><a href="../privacy/">Privacy Policy</a> · <a href="../terms/">Terms of Use</a></p>
 
-<footer>Kairos, a study app by Aiden Jia.</footer>
-</main>
+</div></div></main>
+<footer class="site-foot"><div class="wrap"><div class="foot-row"><a class="brand" href="../"><img src="../logo.png" alt="" width="30" height="30">Kairos</a><nav class="foot-links" aria-label="Footer"><a href="../support/">Support</a><a href="../privacy/">Privacy</a><a href="../terms/">Terms</a><a href="mailto:kairos.support101@gmail.com">kairos.support101@gmail.com</a></nav></div><p class="legal">Kairos, a study app for iPhone by Aiden Jia. © 2026</p></div></footer>
+<script>
+(() => {
+  const root = document.documentElement;
+  let top = null;
+  const update = () => { const t = scrollY < 8; if (t !== top) { top = t; root.classList.toggle("at-top", t); } };
+  update();
+  addEventListener("scroll", update, { passive: true });
+  if (!("IntersectionObserver" in window)) return;
+  const links = new Map();
+  for (const a of document.querySelectorAll('.nav__links a[href*="#"]')) {
+    const section = a.hash && document.getElementById(a.hash.slice(1));
+    if (section) links.set(section, a);
+  }
+  // A thin band across the middle of the screen: the section crossing it is the one being read.
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) links.get(e.target).classList.toggle("is-current", e.isIntersecting);
+  }, { rootMargin: "-45% 0px -50% 0px" });
+  links.forEach((a, section) => io.observe(section));
+})();
+</script>
+<script>
+(function () {
+  var ua = navigator.userAgent, apps = [[/Instagram/, "Instagram"], [/FBAN|FBAV|FB_IAB/, "Facebook"], [/Snapchat/, "Snapchat"],
+    [/musical_ly|Bytedance|TikTok/, "TikTok"], [/LinkedInApp/, "LinkedIn"], [/Twitter/, "X"]], inApp = false;
+  for (var i = 0; i < apps.length; i++) if (apps[i][0].test(ua)) inApp = true;
+  if (/iPhone|iPod/.test(ua) && !inApp) return;
+  var links = document.querySelectorAll("a[data-join]");
+  for (var j = 0; j < links.length; j++) links[j].href = links[j].getAttribute("data-join");
+})();
+</script>
 </body>
 </html>

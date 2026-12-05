@@ -1,338 +1,637 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-type="software">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kairos: track focus, not hours</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kairos: a focus tracker for getting things done</title>
 <meta name="description" content="Kairos records a time-lapse while you study and scores how much of it you spent focused. Free iPhone beta.">
+<meta name="page-type" content="software">
+<meta name="site-kind" content="software">
+<meta name="theme-color" content="#000000">
+<meta property="og:type" content="website">
 <meta property="og:title" content="Kairos: track focus, not hours">
 <meta property="og:description" content="A time-lapse and a Focus Score for every study session, and a weekly leaderboard for your study group. Free iPhone beta.">
 <meta property="og:image" content="https://studykairos.github.io/logo.png">
 <meta property="og:url" content="https://studykairos.github.io/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://studykairos.github.io/">
+<script>document.documentElement.classList.add('js');document.addEventListener('touchstart',()=>{},{passive:true})</script>
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
-:root { color-scheme: dark; --bg: #000; --card: #0B0812; --purple: #7B3FF2; --glow: #B48CFF;
-  --text: #fff; --text2: rgba(255,255,255,.6); --track: rgba(255,255,255,.08); }
+:root { color-scheme: dark;
+  --bg: #000; --raised: #0B0812; --ink: #fff; --ink-2: rgba(255,255,255,.78); --muted: rgba(255,255,255,.6);
+  --line: rgba(255,255,255,.12); --track: rgba(255,255,255,.08);
+  --violet: #7B3FF2; --violet-deep: #2A0E5C; --lavender: #B48CFF;
+  --f-text: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+  --f-round: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, sans-serif;
+  --t-h1: clamp(40px, 2.6vw + 30px, 72px); --t-h2: clamp(30px, 1.25vw + 25px, 48px); --t-h3: clamp(20px, .4vw + 18px, 24px);
+  --t-lead: clamp(18px, .2vw + 17px, 20px); --t-body: 17px; --t-small: 15px; --t-label: 13px;
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px; --s-8: 64px; --s-9: 96px;
+  --r-card: 28px; --r-tile: 22px; --r-sm: 12px;
+  --nav: 72px; --padt: 120px; --padb: 72px; --gut: 80px;
+  /* Motion (Dec 4, 2026): one strong ease-out for anything arriving or answering, one ease-in-out for things that
+     travel on screen; no bounce. Hover in 150 ms, out 120 ms; press 160 ms; reveals 600 to 700 ms. */
+  --ease-out: cubic-bezier(.23, 1, .32, 1); --ease-in-out: cubic-bezier(.77, 0, .175, 1);
+  --ease: var(--ease-out); --ease-enter: var(--ease-out);
+  --t-in: 150ms; --t-out: 120ms; --t-press: 160ms; --t-reveal: 650ms; }
+@media (max-width: 1023px) { :root { --gut: 48px; } }
+@media (max-width: 639px) { :root { --nav: 56px; --padt: 96px; --padb: 48px; --gut: 24px; } }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--text);
-  font: 16px/1.6 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
-  -webkit-text-size-adjust: 100%; }
-main { max-width: 700px; margin: 0 auto; padding: 40px 16px 64px; }
-nav { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 32px; font-size: 15px; }
-nav a { color: var(--text2); text-decoration: none; }
-nav a[aria-current] { color: var(--text); }
-nav .brand { color: var(--text); font-weight: 600; margin-right: auto; display: inline-flex; align-items: center;
-  gap: 8px; font-family: ui-rounded, "SF Pro Rounded", -apple-system, sans-serif; }
-nav .brand img { width: 28px; height: 28px; }
-.hero { display: block; width: 112px; height: 112px; margin: 8px 0 20px; filter: drop-shadow(0 12px 36px rgba(123,63,242,.45)); }
-h1 { font-size: 32px; line-height: 1.2; margin: 0 0 8px; }
-h2 { font-size: 20px; margin: 36px 0 8px; }
-p, li { color: rgba(255,255,255,.85); }
-a { color: var(--glow); }
-strong { color: var(--text); }
-code { background: var(--track); padding: 1px 5px; border-radius: 5px; font-size: 14px; }
-hr { border: 0; border-top: 1px solid var(--track); margin: 28px 0; }
-ul { padding-left: 22px; }
-.table { overflow-x: auto; margin: 16px 0; }
-table { border-collapse: collapse; width: 100%; font-size: 14px; }
-th, td { text-align: left; vertical-align: top; padding: 10px; border-bottom: 1px solid var(--track); }
-th { color: var(--text2); font-weight: 600; }
-.card { background: linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,0) 60%), rgba(123,63,242,.2);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.18), inset 0 0 0 1px rgba(180,140,255,.22); border-radius: 22px; padding: 20px; margin: 24px 0; }
-.card p { margin: 0; }
+html, body { margin: 0; }
+html { scroll-padding-top: var(--nav); background: var(--bg); scrollbar-color: rgba(255,255,255,.22) var(--bg);
+  accent-color: var(--violet); caret-color: var(--lavender); }
+::selection { background: rgba(123,63,242,.6); color: #fff; }
+body { background: transparent; color: var(--ink); font: 400 var(--t-body)/1.6 var(--f-text); -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { font-weight: 600; margin: 0; text-wrap: balance; }
+h1 { font-size: var(--t-h1); line-height: 1.04; letter-spacing: -.03em; }
+h2 { font-size: var(--t-h2); line-height: 1.08; letter-spacing: -.022em; }
+h3 { font-size: var(--t-h3); line-height: 1.25; letter-spacing: -.01em; }
+p { margin: 0; text-wrap: pretty; }
+.lead { font-size: var(--t-lead); line-height: 1.55; color: var(--ink-2); max-width: 34em; }
+.muted { color: var(--muted); }
+.label { font: 500 var(--t-label)/1.3 var(--f-text); color: var(--muted); }
+.num { font-family: var(--f-round); font-variant-numeric: tabular-nums; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+/* A phrase that must not break across lines (Dec 4, 2026 polish: "148 Focus / Points", "2h / studied"). */
+.nw { white-space: nowrap; }
+strong { color: var(--ink); font-weight: 600; }
+.wrap { width: min(100% - 2 * var(--gut), 1280px); margin-inline: auto; }
+img { max-width: 100%; }
+
+/* Links: one look. A faint hairline at rest, a line that draws on hover. */
+a { color: var(--lavender); text-decoration: none; background: linear-gradient(currentColor, currentColor) 100% 100% / 0 1px no-repeat,
+  linear-gradient(rgba(180,140,255,.35), rgba(180,140,255,.35)) 0 100% / 100% 1px no-repeat;
+  transition: background-size var(--t-out) var(--ease-out), color var(--t-out) var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  a:hover { background-size: 100% 1px, 100% 1px; background-position: 0 100%, 0 100%; transition-duration: 200ms, var(--t-in); }
+  .nav__links a:hover, .foot-links a:hover { color: var(--ink); background-size: 100% 1px, 0 1px; }
+}
 a[href^="mailto:"] { overflow-wrap: anywhere; }
-@media (max-width: 360px) { nav { gap: 14px; } }
-.join { display: block; text-align: center; margin: 28px 0 12px; padding: 16px 24px; border-radius: 999px;
-  background: linear-gradient(180deg, rgba(255,255,255,.2), rgba(255,255,255,.02) 60%), rgba(123,63,242,.5);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.32), inset 0 0 0 1px rgba(180,140,255,.4), 0 0 40px rgba(123,63,242,.4);
-  color: var(--text); font-size: 18px; font-weight: 600; text-decoration: none; transition: background .2s; }
-.join:hover { background: linear-gradient(180deg, rgba(255,255,255,.24), rgba(255,255,255,.04) 60%), rgba(123,63,242,.6); }
-.join:active { background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,0) 60%), rgba(123,63,242,.68); }
-.note { color: var(--text2); font-size: 14px; text-align: center; margin: 0; }
-ol { padding-left: 22px; }
-footer { margin-top: 48px; color: var(--text2); font-size: 14px; }
+:focus-visible { outline: 2px solid var(--lavender); outline-offset: 3px; }
+/* The page's one background, fixed to the screen so nothing ever breaks between sections: the app's mesh of deep
+   purples on true black (MeshBackground), held still. 100lvh so it covers the screen under Safari's moving toolbars. */
+body::before { content: ""; position: fixed; left: 0; right: 0; top: 0; height: 100lvh; z-index: -1; pointer-events: none;
+  background: radial-gradient(58% 62% at 82% 18%, rgba(123,63,242,.22), transparent 70%),
+    radial-gradient(52% 60% at 4% 70%, rgba(42,14,92,.55), transparent 72%),
+    radial-gradient(60% 40% at 55% 105%, rgba(42,14,92,.38), transparent 70%), var(--bg); }
+.skip-link { position: absolute; left: var(--gut); top: -80px; z-index: 20; padding: 8px 14px; border-radius: 8px;
+  background: var(--ink); color: #000; background-image: none; }
+.skip-link:focus { top: 12px; }
 
-body.home { background: radial-gradient(1200px 700px at 70% -10%, rgba(123,63,242,.30), transparent 60%),
-  radial-gradient(900px 600px at -10% 40%, rgba(42,14,92,.55), transparent 65%), var(--bg); background-repeat: no-repeat; }
-.home .bar { position: sticky; top: 0; z-index: 10; backdrop-filter: blur(20px) saturate(1.4);
-  -webkit-backdrop-filter: blur(20px) saturate(1.4); background: rgba(0,0,0,.55); border-bottom: 1px solid var(--track); }
-.home .bar nav { max-width: 1080px; margin: 0 auto; padding: 12px 20px; align-items: center; }
-.home main { max-width: 1080px; padding: 0 20px 48px; }
-.home nav { margin: 0; }
-.pill { color: var(--text) !important; font-weight: 600; padding: 7px 16px; border-radius: 999px;
-  background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.02) 60%), rgba(123,63,242,.34);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.25), inset 0 0 0 1px rgba(180,140,255,.35); }
-.rounded, .ring-num, .ring-label { font-family: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, sans-serif; }
-.eyebrow { text-transform: uppercase; letter-spacing: .2em; font-size: 13px; font-weight: 600; color: var(--text2); margin: 0 0 14px; }
-.home em { font-style: normal; background: linear-gradient(180deg, #fff 10%, var(--glow) 95%);
-  -webkit-background-clip: text; background-clip: text; color: transparent; }
-.top { display: grid; grid-template-columns: 1.3fr .9fr; gap: 48px; align-items: center; padding: 72px 0 64px; }
-.top h1 { font-size: clamp(40px, 5vw, 58px); line-height: 1.05; letter-spacing: -.02em; margin: 0 0 20px; }
-.lead { font-size: 19px; color: rgba(255,255,255,.8); margin: 0 0 28px; max-width: 520px; }
-.ctas { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
-.ctas .join { display: inline-block; margin: 0; padding: 15px 30px; }
-.ghost { color: var(--text2); text-decoration: none; padding: 15px 18px; font-weight: 600; }
-.ghost:hover { color: var(--text); }
-.small { color: var(--text2); font-size: 14px; margin: 16px 0 0; }
-.small a { color: var(--text2); }
+/* Buttons: one pair. The primary is violet-tinted glass (no glow), the secondary clear glass. */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 24px;
+  border: 0; border-radius: 999px; font: 500 16px/1 var(--f-text); color: var(--ink); cursor: pointer; white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  background-image: none; transition: background-color var(--t-out) var(--ease-out), box-shadow var(--t-out) var(--ease-out),
+    transform var(--t-press) var(--ease-out); }
+.btn--primary { background-color: rgba(123,63,242,.5);
+  box-shadow: inset 0 0 0 1px rgba(180,140,255,.5), inset 0 1px 0 rgba(255,255,255,.22); }
+.btn--secondary { background-color: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover { transition-duration: var(--t-in), var(--t-in), var(--t-press); }
+  .btn--primary:hover { background-color: rgba(123,63,242,.64); box-shadow: inset 0 0 0 1px rgba(180,140,255,.7), inset 0 1px 0 rgba(255,255,255,.26); }
+  .btn--secondary:hover { background-color: rgba(255,255,255,.13); box-shadow: inset 0 0 0 1px rgba(255,255,255,.26); }
+}
+.btn:active { transform: scale(.97); }
+.btn-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
 
-/* Liquid Glass: a light purple tint (plain glass: a white one), a frosted backdrop, a top edge catching the light
-   and a rim that fades round the sides. A soft purple light behind (.lit) gives the glass something to refract,
-   like MeshBackground does in the app. */
-.glass { position: relative; border-radius: 28px;
-  background: linear-gradient(180deg, rgba(255,255,255,.11), rgba(255,255,255,.025) 38%, rgba(255,255,255,0) 70%), rgba(123,63,242,.22);
-  -webkit-backdrop-filter: blur(30px) saturate(1.6); backdrop-filter: blur(30px) saturate(1.6);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 30px 70px -24px rgba(0,0,0,.75), 0 0 70px -10px rgba(123,63,242,.28); }
-.glass.clear { background: linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.02) 40%, rgba(255,255,255,0) 70%), rgba(123,63,242,.07);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 24px 60px -28px rgba(0,0,0,.8); }
-.glass::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
-  background: linear-gradient(160deg, rgba(255,255,255,.42), rgba(255,255,255,.07) 28%, rgba(255,255,255,.03) 62%, rgba(180,140,255,.28));
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
-.glass.clear::after { background: linear-gradient(160deg, rgba(255,255,255,.3), rgba(255,255,255,.05) 30%, rgba(255,255,255,.02) 65%, rgba(255,255,255,.1)); }
-.lit { position: relative; isolation: isolate; }
-.lit::before { content: ""; position: absolute; inset: 4% -6% -2%; z-index: -1; pointer-events: none; filter: blur(40px);
-  background: radial-gradient(closest-side, rgba(123,63,242,.55), rgba(42,14,92,.35) 60%, transparent); }
+/* One card: dark glass with a hairline rim and a lit top edge. .card--lit is the one highlighted state. */
+.card { position: relative; border-radius: var(--r-card); background: linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.015) 55%), rgba(123,63,242,.07);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.1), inset 0 1px 0 rgba(255,255,255,.12); }
+.card--lit { background: linear-gradient(180deg, rgba(255,255,255,.1), rgba(255,255,255,.02) 55%), rgba(123,63,242,.24);
+  box-shadow: inset 0 0 0 1px rgba(180,140,255,.32), inset 0 1px 0 rgba(255,255,255,.2); }
 
-/* The hero: the app's score card (the "score card only" share). */
-.score { padding: 26px 28px 28px; max-width: 420px; justify-self: center; width: 100%; }
-.score header { display: flex; justify-content: space-between; align-items: baseline; color: var(--text2); font-size: 14px; }
-.score header span:first-child { text-transform: uppercase; letter-spacing: .16em; font-weight: 600; font-size: 12px; }
-.score h3 { font-size: 26px; letter-spacing: -.01em; margin: 4px 0 20px; }
-.focusbar { display: flex; height: 10px; border-radius: 99px; overflow: hidden; background: var(--track); }
-.focusbar i { display: block; height: 100%; }
-.legend { display: flex; gap: 14px; flex-wrap: wrap; margin: 10px 0 10px; color: var(--text2); font-size: 12px; }
-.legend span { display: inline-flex; align-items: center; gap: 5px; }
-.legend span::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
-.ring { display: block; margin: 0 auto; width: 214px; height: 214px; }
-.ring-num { fill: #fff; font-weight: 700; font-variant-numeric: tabular-nums; }
-.ring-label { fill: rgba(255,255,255,.6); font-size: 12px; font-weight: 600; letter-spacing: 2px; }
-.pts { text-align: center; font-size: 26px; font-weight: 700; letter-spacing: -.01em; margin: 2px 0 4px; }
-.sub { text-align: center; color: var(--glow); font-size: 15px; margin: 0; }
+/* The header and the footer, the same on every page. */
+header.nav { position: fixed; inset: 0 0 auto; z-index: 10; height: var(--nav); background: rgba(0,0,0,.62);
+  -webkit-backdrop-filter: saturate(1.4) blur(18px); backdrop-filter: saturate(1.4) blur(18px); border-bottom: 1px solid rgba(255,255,255,.08); }
+header.nav .wrap { height: 100%; display: flex; align-items: center; gap: 32px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); font: 600 20px/1 var(--f-round);
+  letter-spacing: -.01em; background-image: none; margin-right: auto; }
+.brand img { width: 30px; height: 30px; border-radius: 7px; }
+.brand { min-height: 44px; }
+.nav__links { display: flex; gap: 28px; }
+.nav__links a, .foot-links a { color: var(--muted); font-size: 15px; font-weight: 500; background-size: 0 1px, 0 1px; }
+/* Dec 4, 2026 (motion): the header is clear over the top of the page and turns to glass once the page moves under it
+   (state, 240 ms); on the home page the link to the section on screen is lit, its underline drawing in from the left. */
+header.nav { transition: background-color 240ms var(--ease-out), border-color 240ms var(--ease-out); }
+html.at-top header.nav { background-color: rgba(0,0,0,0); border-bottom-color: transparent; }
+.nav__links a { transition: background-size 240ms var(--ease-out), color 240ms var(--ease-out); }
+.nav__links a.is-current { color: var(--ink); background-position: 0 100%, 0 100%; background-size: 100% 1px, 0 1px; }
+.nav__links a[aria-current] { color: var(--ink); background-size: 100% 1px, 0 1px; }
+header.nav .btn { height: 44px; padding: 0 20px; font-size: 15px; }
+@media (max-width: 899px) { .nav__links { display: none; } }
+.site-foot { padding: var(--s-7) 0; border-top: 1px solid var(--line); }
+.foot-row { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px; }
+.foot-links { display: flex; flex-wrap: wrap; gap: 12px 28px; margin-left: auto; }
+.legal { margin-top: var(--s-5); color: var(--muted); font-size: var(--t-small); }
+@media (max-width: 639px) { .foot-links { margin-left: 0; width: 100%; } .foot-links a { padding: 10px 0; } }
 
-section { scroll-margin-top: 64px; padding: 56px 0; border-top: 1px solid var(--track); }
-section > h2 { font-size: clamp(28px, 4vw, 40px); line-height: 1.15; letter-spacing: -.01em; margin: 0 0 12px; }
-section > .lead { margin-bottom: 36px; }
-.steps, .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding: 0; margin: 0; list-style: none; }
-.grid { grid-template-columns: repeat(2, 1fr); }
-.tile { border-radius: 22px; padding: 24px; }
-.tile h3 { font-size: 19px; margin: 0 0 6px; }
-.tile p { margin: 0; color: rgba(255,255,255,.72); }
-.tile .step { color: var(--glow); font-size: 12px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; margin: 0 0 4px !important; }
-.icon { display: inline-grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; margin-bottom: 16px;
-  color: #D9C4FF; background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,0) 70%), rgba(123,63,242,.3);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.25), inset 0 0 0 1px rgba(180,140,255,.28), 0 6px 20px -6px rgba(123,63,242,.6); }
-.icon svg { width: 25px; height: 25px; }
+/* Reading pages: support, privacy, terms, beta, join. */
+main.doc { padding: calc(var(--nav) + var(--s-8)) 0 var(--s-9); }
+.measure { max-width: 38em; }
+/* Dec 4, 2026 (polish): centered on wide screens; flush left it left two thirds of the page empty. */
+main.doc .measure { margin-inline: auto; }
+.doc h1 { font-size: clamp(34px, 1.4vw + 28px, 52px); margin-bottom: var(--s-5); }
+.doc h2 { font-size: clamp(22px, .5vw + 20px, 28px); letter-spacing: -.015em; margin: var(--s-7) 0 var(--s-3); }
+.doc p, .doc li { color: var(--ink-2); }
+.doc p + p, .doc ul + p, .doc p + ul, .doc p + ol { margin-top: var(--s-4); }
+.doc ul, .doc ol { padding-left: 22px; margin: var(--s-4) 0 0; }
+.doc li + li { margin-top: var(--s-2); }
+.doc hr { border: 0; border-top: 1px solid var(--line); margin: var(--s-7) 0; }
+.doc code { background: var(--track); padding: 1px 6px; border-radius: 6px; font-size: 15px; }
+.doc .icon-hero { display: block; width: 96px; height: 96px; margin-bottom: var(--s-6); border-radius: 22px; }
+.doc .card { padding: var(--s-5); margin-top: var(--s-6); }
+.doc .card p { color: var(--ink-2); }
+.doc .btn-row { margin-top: var(--s-6); }
+.table { overflow-x: auto; margin: var(--s-5) 0; }
+table { border-collapse: collapse; width: 100%; font-size: var(--t-small); }
+th, td { text-align: left; vertical-align: top; padding: 12px 10px; border-bottom: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 500; }
+/* Dec 4, 2026 (polish): on phones each row becomes a block with its column names, instead of three columns of cells up
+   to 25 lines tall. */
+@media (max-width: 639px) {
+  .table thead { display: none; }
+  .table table, .table tbody, .table tr, .table td { display: block; }
+  .table tr { padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .table td { padding: 3px 0; border: 0; }
+  .table td::before { content: attr(data-label); display: block; color: var(--muted); font-size: 13px; font-weight: 500; }
+}
+.note { color: var(--muted); font-size: var(--t-small); margin-top: var(--s-4); }
+.note a { display: inline-block; padding: 12px 0; margin: -12px 0; background-position: 0 calc(100% - 11px), 0 calc(100% - 11px); color: var(--muted); background-image: linear-gradient(currentColor, currentColor), linear-gradient(rgba(255,255,255,.3), rgba(255,255,255,.3)); }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+  .doc--enter .measure > * { animation: rise 600ms var(--ease-out) both; }
+  .doc--enter .measure > :nth-child(2) { animation-delay: 60ms; }
+  .doc--enter .measure > :nth-child(3) { animation-delay: 120ms; }
+  .doc--enter .measure > :nth-child(4) { animation-delay: 170ms; }
+  .doc--enter .measure > :nth-child(5) { animation-delay: 210ms; }
+  .doc--enter .measure > :nth-child(n+6) { animation-delay: 240ms; }
+}
+@keyframes fade-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .btn:active, .seg__btn:active { transform: none; }
+  .seg__thumb { transition: none; }
+  .doc--enter .measure > * { animation: fade-in 200ms linear both; }
+}
 
-/* Landscape iPhones for the three steps. */
-.shot { display: grid; place-items: center; height: 150px; margin: -4px 0 18px; border-radius: 16px;
-  background: radial-gradient(closest-side, rgba(123,63,242,.22), transparent); }
-.phone { width: min(100%, 236px); aspect-ratio: 2.16; padding: 5px; border-radius: 26px; background: #16131c;
+/* The home page: one section per screen at 1440x900 and 390x844, on one 12-column grid.
+   Dec 4, 2026: min-height, not height. A fixed screen height clipped the hero card and the steps on shorter screens
+   (375x667, Instagram's in-app browser, short laptop windows); now a section that needs more room grows. */
+main > section, footer.closing { position: relative; min-height: calc(var(--h, 1) * 100svh); padding: var(--padt) 0 var(--padb);
+  overflow: clip; }
+@media (max-width: 1023px) { main > section, footer.closing { min-height: calc(var(--ht, 1) * 100svh); } }
+@media (max-width: 639px) { main > section, footer.closing { min-height: calc(var(--hm, 1) * 100lvh); } }
+.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; }
+@media (max-width: 639px) { .grid { gap: 12px; } }
+.head { max-width: 760px; }
+.head .lead { margin-top: var(--s-4); }
+
+/* Hero: the words on columns 1 to 6, the app's score card on 8 to 12, both top-aligned at y 120. */
+.hero { padding-top: calc(var(--nav) + var(--s-7)); padding-bottom: var(--s-8); }
+main > section > .wrap, footer.closing > .wrap { position: relative; z-index: 1; }
+
+.hero-text { align-items: start; }
+.hero__words { grid-column: 1 / span 6; }
+.hero__art { grid-column: 8 / span 5; position: relative; isolation: isolate; }
+.hero__art::before { content: ""; position: absolute; inset: 14% -4% 6%; z-index: -1; filter: blur(56px); pointer-events: none;
+  background: radial-gradient(closest-side, rgba(123,63,242,.38), rgba(42,14,92,.3) 60%, transparent); }
+.notice { font-size: var(--t-small); color: var(--muted); margin-top: var(--s-5); }
+.hero h1 { max-width: 11em; }
+.hero .lead { margin-top: var(--s-5); max-width: 30em; }
+.hero .btn-row { margin-top: var(--s-6); }
+.score { padding: var(--s-6); }
+.score__head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.score__title { font-size: 22px; font-weight: 600; letter-spacing: -.01em; }
+.score .focusbar { margin: var(--s-4) 0 var(--s-5); }
+.score__body { display: grid; justify-items: center; }
+.ring { display: block; width: 228px; height: 228px; }
+@media (min-width: 1280px) {
+  .hero { padding-top: calc(var(--nav) + var(--s-8)); }
+  .hero h1 { font-size: clamp(64px, 3.4vw + 20px, 84px); }
+  .hero .lead { font-size: 21px; }
+  .score { padding: 36px; }
+  .ring { width: 264px; height: 264px; }
+}
+.ring-num { fill: #fff; font-family: var(--f-round); font-weight: 700; font-variant-numeric: tabular-nums; }
+.ring-label { fill: rgba(255,255,255,.6); font: 600 12px var(--f-round); letter-spacing: 2px; }
+.pts { font: 700 28px/1.2 var(--f-round); letter-spacing: -.01em; margin-top: var(--s-1); }
+.sub { color: var(--lavender); font-size: var(--t-small); margin-top: var(--s-1); }
+.focusbar { display: flex; gap: 2px; height: 10px; border-radius: 99px; overflow: hidden; background: var(--track); }
+.focusbar i { display: block; height: 100%; min-width: 0; border-radius: 99px; }
+
+/* How a session works: three cards, each with the app's screen at that step. */
+.steps { list-style: none; padding: 0; margin: var(--s-7) 0 0; }
+.steps > li { grid-column: span 4; padding: var(--s-5); display: flex; flex-direction: column; }
+.steps .label { margin-top: var(--s-5); }
+.steps h3 { margin-top: var(--s-1); }
+.steps p:last-child { margin-top: var(--s-2); color: var(--ink-2); }
+.shot { display: grid; place-items: center; height: 172px; }
+.phone { width: min(100%, 300px); aspect-ratio: 2.16; padding: 5px; border-radius: 26px; background: #16131c;
   box-shadow: inset 0 0 0 1px rgba(255,255,255,.16), inset 0 0 0 2.5px #000, 0 18px 36px -12px rgba(0,0,0,.8); }
 .screen { position: relative; height: 100%; border-radius: 21px; overflow: hidden; background: #000; }
 .screen::after { content: ""; position: absolute; left: 6px; top: 37%; width: 7px; height: 26%; border-radius: 99px; background: #000; }
 .screen.mesh { background: radial-gradient(55% 85% at 56% 46%, rgba(123,63,242,.42), transparent 72%),
   radial-gradient(45% 70% at 14% 22%, rgba(42,14,92,.8), transparent 70%), radial-gradient(40% 60% at 90% 90%, rgba(42,14,92,.5), transparent 70%), #000; }
 .start { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%;
-  display: grid; place-items: center; background: linear-gradient(180deg, rgba(255,255,255,.2), rgba(255,255,255,0) 60%), rgba(123,63,242,.5);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 0 0 1px rgba(255,255,255,.12), 0 0 26px rgba(123,63,242,.6); }
+  display: grid; place-items: center; background: rgba(123,63,242,.4); box-shadow: inset 0 0 0 1px rgba(180,140,255,.45), inset 0 1px 0 rgba(255,255,255,.3); }
 .start svg { width: 22px; height: 22px; }
-.rec { position: absolute; left: 22px; top: 12px; width: 7px; height: 7px; border-radius: 50%; background: var(--glow);
-  box-shadow: 0 0 8px rgba(180,140,255,.7); }
+.rec { position: absolute; left: 22px; top: 12px; width: 7px; height: 7px; border-radius: 50%; background: var(--lavender); }
 .results { display: flex; gap: 8px; align-items: center; padding: 10px 10px 10px 20px; }
 .vid { flex: 1.55; display: grid; gap: 5px; }
 .clip { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 6px; }
-.focusbar.mini { height: 4px; }
-.mini-card { flex: 1; align-self: stretch; display: grid; place-items: center; border-radius: 12px;
-  background: linear-gradient(180deg, rgba(255,255,255,.1), rgba(255,255,255,0) 60%), rgba(123,63,242,.22);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.18); }
+.focusbar.mini { height: 4px; gap: 1px; }
+.mini-card { flex: 1; align-self: stretch; display: grid; place-items: center; border-radius: 12px; background: rgba(123,63,242,.22);
+  box-shadow: inset 0 0 0 1px rgba(180,140,255,.25); }
 .mini-ring { width: 58px; height: 58px; }
-.mini-ring .ring-num { font-size: 24px; }
 
-.split { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
-.split > div > h2 { font-size: clamp(28px, 4vw, 40px); line-height: 1.15; margin: 0 0 12px; }
+/* The Focus Score: the facts on columns 1 to 6, the session's timeline card on 8 to 12. */
+.split > .split__text { grid-column: 1 / span 6; }
+.split > .split__art { grid-column: 8 / span 5; align-self: start; }
+/* Dec 4, 2026 (polish): the share frames are shorter than the privacy list beside them, so they sit in its middle. */
+.split > .split__art.frames { align-self: center; }
+.facts { margin: var(--s-6) 0 0; padding: 0; }
+.facts div { padding: var(--s-4) 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: 13em 1fr; gap: 16px; }
+.facts div:last-child { border-bottom: 1px solid var(--line); }
+.facts dt { font-weight: 600; }
+@media (max-width: 1279px) { .facts div { grid-template-columns: 1fr; gap: 2px; padding: 10px 0; } }
+@media (min-width: 640px) { .phone-only { display: none !important; } }
+@media (min-width: 640px) and (max-width: 1279px) { .no-mid { display: none !important; } }
+@media (min-width: 1280px) {
+  .facts div { padding: 22px 0; }
+  .privacy li { padding: 18px 0; }
+  .privacy li strong { display: block; font-size: 19px; margin-bottom: 2px; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) { .split > .split__text { grid-column: 1 / span 7; } }
+.facts dd { margin: 0; color: var(--ink-2); }
+.timeline { padding: var(--s-6); }
+/* Dec 4, 2026: the same 10 px as the hero card's bar (16 px, 20 px on phones, made the capsules look swollen). */
+.timeline .focusbar { margin: var(--s-4) 0 var(--s-5); }
+.timeline .tl { position: relative; margin-top: var(--s-4); aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; }
+.timeline .tl svg { display: block; width: 100%; height: 100%; }
+.timeline .tl-bar { position: relative; margin: 12px 0 var(--s-5); }
+.timeline .tl-bar .focusbar { margin: 0; }
+.tl__play { position: absolute; top: -4px; bottom: -4px; left: 0; width: 100%; pointer-events: none; opacity: 0; }
+.tl__play::before { content: ""; position: absolute; left: -1.5px; top: 0; bottom: 0; width: 3px; border-radius: 2px; background: #fff; }
+.tl-face { transform-box: fill-box; }
+.tl__chip { position: absolute; left: 10px; top: 10px; padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 600;
+  color: #fff; background: rgba(0,0,0,.45); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.key { list-style: none; padding: 0; margin: 0; }
+.key li { display: grid; grid-template-columns: 14px 1fr auto; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
+.key i { width: 12px; height: 12px; border-radius: 4px; }
+.key .num { font-size: 17px; font-weight: 600; }
+.timeline .big { display: flex; align-items: baseline; gap: 10px; margin-top: var(--s-5); }
+.timeline .big .num { display: inline-block; min-width: 1.95em; font: 700 38px/1 var(--f-round); letter-spacing: -.02em; }
 
-/* The weekly board, as GroupDetailView draws it. */
-.board { max-width: 440px; width: 100%; justify-self: center; display: grid; gap: 12px; }
-.group { text-align: center; }
-.badge { display: inline-grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; font-size: 34px; margin-bottom: 8px; }
-.group b { display: block; font-size: 21px; }
-.group span { color: var(--text2); font-size: 14px; }
-.seg { display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: 99px; background: rgba(255,255,255,.07);
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); font-size: 14px; font-weight: 600; text-align: center; }
-.seg span { padding: 6px; color: var(--text2); }
-.seg .on { color: var(--text); border-radius: 99px; background: rgba(255,255,255,.14); box-shadow: inset 0 1px 0 rgba(255,255,255,.18); }
-.resets { color: rgba(255,255,255,.35); font-size: 13px; margin: 0 4px; }
+.result { display: grid; grid-template-columns: auto 1fr; gap: var(--s-4); align-items: center; margin-top: var(--s-4); }
+.result-ring { width: 112px; height: 112px; }
+.result p { display: grid; gap: 2px; }
+.result .pts { font-size: 22px; margin: 0; }
+.result .sub { margin: 0; }
+/* Dec 4, 2026 (polish): beside a ring the points read like the app's stat tiles, the number large in Rounded with its
+   unit under it, and the details on their own lines, so nothing breaks mid-phrase or leaves a separator dangling. */
+.result .pts__n { display: block; font: 700 34px/1.05 var(--f-round); }
+.result .pts { font-size: 17px; font-weight: 600; }
+.result .sub .nw { display: block; }
+.result .sub .sep { display: none; }
+
+/* Privacy: the facts left, the share sheet's three private story frames right. */
+.privacy { list-style: none; padding: 0; margin: var(--s-6) 0 0; }
+.privacy li { padding: 14px 0; border-top: 1px solid var(--line); color: var(--ink-2); }
+.privacy li:last-child { border-bottom: 1px solid var(--line); }
+.frames { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+/* Dec 4, 2026 (polish): the filter names sit under the frames, not over the pictures, where they covered the drawing
+   and wrapped onto two lines on phones. */
+.frame { --frame-r: 18px; display: grid; gap: 12px; text-align: center; }
+.frame__box { position: relative; aspect-ratio: 9 / 16; border-radius: var(--frame-r); overflow: hidden; background: #0e0a1a;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.14), 0 24px 48px -24px rgba(0,0,0,.9); }
+.frame svg { display: block; width: 100%; height: 100%; }
+.frame .cap { font-size: 14px; color: var(--ink-2); line-height: 1.3; }
+.frame__card { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 6px;
+  background: radial-gradient(60% 45% at 50% 45%, rgba(123,63,242,.4), transparent 70%), #07040d; }
+.frame-ring { width: 84px; height: 84px; }
+.frame__card .num { font-size: 15px; font-weight: 600; }
+
+/* Study groups: the words left, the group's weekly board right, as GroupDetailView draws it. */
+.group-facts { list-style: none; padding: 0; margin: var(--s-6) 0 0; }
+.group-facts li { padding: 12px 0; border-top: 1px solid var(--line); color: var(--ink-2); }
+.board { display: grid; gap: 12px; }
+.group { display: grid; justify-items: center; gap: 2px; text-align: center; }
+.group__badge { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; font-size: 32px; line-height: 1;
+  margin-bottom: 6px; background: rgba(123,63,242,.3); box-shadow: inset 0 0 0 1px rgba(180,140,255,.3); }
+.group__name { font-size: 21px; font-weight: 600; }
+.group__count { color: var(--muted); font-size: var(--t-small); }
+/* Dec 4, 2026: This week / Last week is a working switch, like the Groups tab's. The lit pill slides between the two
+   (it travels on screen, so ease-in-out, 320 ms); the labels answer hover and press like the site's buttons. */
+.seg { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: 99px;
+  background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); }
+.seg__thumb { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); border-radius: 99px;
+  background: rgba(255,255,255,.14); box-shadow: inset 0 1px 0 rgba(255,255,255,.12); transition: transform 320ms var(--ease-in-out); }
+.seg[data-week="last"] .seg__thumb { transform: translateX(100%); }
+.seg__btn { position: relative; z-index: 1; min-height: 40px; padding: 6px; border: 0; border-radius: 99px; background: none;
+  color: var(--muted); font: 500 14px/1 var(--f-text); cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: color 200ms var(--ease-out), transform var(--t-press) var(--ease-out); }
+.seg__btn[aria-pressed="true"] { color: var(--ink); cursor: default; }
+@media (hover: hover) and (pointer: fine) { .seg__btn[aria-pressed="false"]:hover { color: var(--ink-2); } }
+.seg__btn:active { transform: scale(.97); }
+.seg__btn:focus-visible { outline-offset: 1px; }
+.board__body { display: grid; gap: 12px; }
+.resets { color: var(--muted); font-size: var(--t-label); margin: 0 4px; }
 .podium { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; align-items: end; padding: 0; margin: 0; list-style: none; }
-.podium li { text-align: center; border-radius: 22px; padding: 14px 8px; display: grid; gap: 4px; }
+.podium li { text-align: center; border-radius: var(--r-tile); padding: 14px 8px; display: grid; gap: 4px; }
 .podium li.first { padding: 22px 8px; }
-.podium .place { font-size: 26px; font-weight: 700; line-height: 1.1; }
-.podium .first .place { font-size: 34px; color: var(--glow); }
+.podium .place { font: 700 26px/1.1 var(--f-round); }
+.podium .first .place { font-size: 34px; color: var(--lavender); }
 .podium .who { font-size: 15px; font-weight: 600; }
-.podium .p { font-size: 12px; font-weight: 600; color: var(--text2); font-variant-numeric: tabular-nums; }
-.rows { list-style: none; padding: 0; margin: 0; border-radius: 28px; }
-.rows li { position: relative; display: grid; grid-template-columns: 24px 1fr auto; gap: 16px; align-items: center; padding: 12px 16px; }
-.rows li + li::before { content: ""; position: absolute; left: 56px; right: 0; top: 0; height: 1px; background: var(--track); }
-.rows .place { color: var(--text2); font-size: 18px; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
+.podium .p { font-size: 13px; font-weight: 500; color: var(--muted); }
+.rows { list-style: none; padding: 0; margin: 0; }
+.rows li { position: relative; display: grid; grid-template-columns: 24px 1fr auto; gap: 16px; align-items: center; padding: 12px 18px; }
+.rows li + li::before { content: ""; position: absolute; left: 58px; right: 0; top: 0; height: 1px; background: var(--line); }
+.rows .place { color: var(--ink-2); font: 600 18px var(--f-round); text-align: center; }
 .rows .who { font-size: 15px; font-weight: 600; }
-.rows .who small { display: block; color: rgba(255,255,255,.35); font-size: 12px; font-weight: 400; }
-.rows .p { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.owner { font: 700 9px/1 ui-rounded, "SF Pro Rounded", sans-serif; letter-spacing: 1px; color: var(--glow);
-  background: rgba(123,63,242,.35); border-radius: 99px; padding: 3px 6px; margin-left: 6px; vertical-align: 2px; }
-.example { color: var(--text2); font-size: 12px; text-align: center; margin: 2px 0 0; }
+.rows .who small { display: block; color: var(--muted); font-size: 13px; font-weight: 400; }
+.rows .p { font-size: 15px; font-weight: 600; }
+.owner { font: 600 13px/1 var(--f-text); color: var(--lavender); background: rgba(123,63,242,.3); border-radius: 99px;
+  padding: 3px 8px; margin-left: 8px; vertical-align: 1px; }
 
-.checks { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
-.checks li { padding-left: 32px; position: relative; }
-.checks li::before { content: ""; position: absolute; left: 0; top: 2px; width: 21px; height: 21px; border-radius: 50%;
-  background: no-repeat center / 11px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.2 6.4l2.4 2.4 5.2-5.6' fill='none' stroke='%23E6DAFF' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"),
-  linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,0) 70%), rgba(123,63,242,.45);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.25), inset 0 0 0 1px rgba(180,140,255,.35), 0 0 12px rgba(123,63,242,.35); }
-.final { text-align: center; padding: 72px 0 24px; }
-.final h2 { font-size: clamp(32px, 5vw, 48px); line-height: 1.1; margin: 0 0 12px; }
-.final .lead { margin: 0 auto 28px; }
-.final .ctas { justify-content: center; }
-.final .hero { margin: 0 auto 24px; }
-.home footer { display: flex; gap: 8px 20px; flex-wrap: wrap; justify-content: center; text-align: center; }
-.home footer a { color: var(--text2); }
-@media (max-width: 820px) {
-  .top, .split { grid-template-columns: 1fr; gap: 40px; }
-  .top { padding: 44px 0 40px; }
-  .steps, .grid { grid-template-columns: 1fr; }
-  .home .bar nav a:not(.brand):not(.pill) { display: none; }
+/* The close and the footer: one screen. */
+footer.closing > .wrap { display: flex; flex-direction: column; gap: var(--s-8); }
+.close img { width: 64px; height: 64px; border-radius: 15px; margin-bottom: var(--s-5); }
+.close h2 { font-size: clamp(44px, 7.4vw + 10px, 128px); line-height: 1; letter-spacing: -.045em; }
+.close p.lead { margin-top: var(--s-4); }
+.close .btn-row { margin-top: var(--s-6); }
+.close .note { margin-top: var(--s-4); }
+.foot { border-top: 1px solid var(--line); padding-top: var(--s-6); }
+
+/* Below 1024 the splits stack, words first; the cards take the full row. */
+@media (max-width: 1023px) {
+  .hero__words, .hero__art, .split > .split__text, .split > .split__art { grid-column: 1 / -1; }
+  .hero__art { max-width: 520px; margin-top: var(--s-6); }
+  .split > .split__art { max-width: 560px; margin-top: var(--s-6); }
+  .close img { width: 88px; height: 88px; border-radius: 20px; }
+  .hero__art { margin-top: var(--s-5); }
+  .split > .split__art { margin-top: var(--s-4); }
+  .facts div { padding: 10px 0; }
+  .timeline { padding: 20px; }
+  .key li { padding: 8px 0; }
+  .timeline .big { margin-top: var(--s-4); }
+  .group-facts li { padding: 9px 0; }
+  .board, .board__body { gap: 8px; }
+  .steps > li { grid-column: 1 / -1; display: grid; grid-template-columns: 280px 1fr; column-gap: var(--s-5); }
+  .steps .shot { grid-row: span 3; height: 140px; }
+  .steps .label { margin-top: 0; }
 }
-@media (max-width: 400px) { .score { padding: 22px 20px 24px; } .ring { width: 196px; height: 196px; } }
+@media (max-width: 639px) {
+  .hero__art { margin-top: var(--s-6); }
+  .score { padding: var(--s-5); }
+  .score__body { grid-template-columns: 132px 1fr; justify-items: start; align-items: center; column-gap: var(--s-4); }
+  .score__body .ring { grid-row: span 2; width: 132px; height: 132px; }
+  .score__body .pts { font-size: 17px; font-weight: 600; align-self: end; }
+  .score__body .pts__n { display: block; font: 700 34px/1.05 var(--f-round); }
+  .score__body .sub .nw { display: block; }
+  .score__body .sub .sep { display: none; }
+  .score__body .sub { align-self: start; }
+  .score__body .ring-label { display: none; }
+  .score__body .ring-num { transform: translateY(10.5px); }
+  .steps { margin-top: var(--s-5); }
+  .steps > li { grid-template-columns: 1fr; }
+  .steps .shot { display: none; }
+  .facts div { grid-template-columns: 1fr; gap: 2px; }
+  .frames { gap: 8px; }
+  .frame { --frame-r: 12px; gap: 8px; }
+  .frame .cap { font-size: 13px; }
+  .btn-row .btn { flex: 1 1 auto; }
+  /* Dec 4, 2026 (polish): each screen of a two-screen section holds its block in the middle; the text used to sit at
+     the top with a third of the screen empty under it. */
+  .split.g2m { grid-template-rows: repeat(2, minmax(calc(100lvh - var(--padt) - var(--padb)), auto)); row-gap: calc(var(--padt) + var(--padb)); }
+  .split.g2m > .split__text, .split.g2m > .split__art { align-self: center; }
+  .split.g2m > .split__art { margin-top: 0; max-width: none; }
+  .timeline { padding: var(--s-5); }
+  .key li { padding: 14px 0; }
+  .group__badge { width: 80px; height: 80px; font-size: 40px; }
+  .podium li { padding: 18px 8px; } .podium li.first { padding: 28px 8px; }
+  .rows li { padding: 14px 16px; }
+  .hero .lead { margin-top: var(--s-4); }
+  .hero .btn-row { margin-top: var(--s-5); }
+  .hero__art { margin-top: var(--s-5); }
+  .notice { margin-top: var(--s-4); }
+  .steps .label { margin-top: 0; }
+  .steps p:last-child { margin-top: var(--s-1); }
+  .privacy { margin-top: var(--s-5); }
+  .privacy li { padding: 8px 0; }
+  .split > .split__art.frames { margin-top: var(--s-4); }
+  footer.closing > .wrap { gap: var(--s-7); }
+  .close img { width: 56px; height: 56px; border-radius: 13px; margin-bottom: var(--s-4); }
+  .timeline .big .num { font-size: 32px; }
+}
+
+/* Motion (Dec 4, 2026). The hero arrives once on load. Below it, each section presents itself once as it scrolls into
+   view: the heading first, then what it shows, siblings a beat apart (non-uniform, capped at about 300 ms). The focal
+   moment is the Focus Score: the session's bar records left to right, its key follows, the share of time on task
+   counts up. Content is visible without script (html.js gates the hidden start), and with Reduce Motion it fades
+   without moving. Transform, opacity and clip-path only. */
 @media (prefers-reduced-motion: no-preference) {
-  .ring .sweep { animation: sweep 1.4s cubic-bezier(.2,.8,.2,1) both .2s; }
-  @keyframes sweep { 0% { stroke-dashoffset: var(--to); opacity: 0; } 6% { opacity: 1; } 100% { stroke-dashoffset: 0; } }
-  .rec { animation: pulse 2.4s ease-in-out infinite alternate; }
-  @keyframes pulse { from { opacity: 1; } to { opacity: .35; } }
+  .rise { animation: rise 600ms var(--ease-out) both; }
+  .hero h1.rise { animation-duration: 700ms; }
+  .rise:nth-child(2) { animation-delay: 70ms; } .rise:nth-child(3) { animation-delay: 150ms; } .rise:nth-child(4) { animation-delay: 210ms; }
+  .hero__art.settle { animation: settle 900ms var(--ease-out) both 80ms; }
+  @keyframes settle { from { transform: translateY(10px) scale(.98); } }
+  .ring .sweep { animation: sweep 1.2s cubic-bezier(.33, 1, .68, 1) both .3s; }
+  @keyframes sweep { 0% { stroke-dashoffset: var(--to); opacity: 0; } 4% { opacity: 1; } 100% { stroke-dashoffset: 0; } }
+  /* The recording dot breathes twice like the app's when its card comes on screen, then rests (no endless loop). */
+  .is-live .rec { animation: fade 1.6s ease-in-out 2 alternate; }
+  @keyframes fade { to { opacity: .35; } }
+
+  :root { --rise: 18px; }
+  html.js [data-reveal] > * { opacity: 0; transform: translateY(var(--rise));
+    transition: opacity var(--t-reveal) var(--ease-out), transform 700ms var(--ease-out); }
+  html.js [data-reveal].is-in > * { opacity: 1; transform: none; }
+  html.js [data-reveal].is-in > :nth-child(2) { transition-delay: 70ms; }
+  html.js [data-reveal].is-in > :nth-child(3) { transition-delay: 130ms; }
+  html.js [data-reveal].is-in > :nth-child(4) { transition-delay: 180ms; }
+  html.js [data-reveal].is-in > :nth-child(5) { transition-delay: 220ms; }
+  html.js [data-reveal].is-in > :nth-child(n+6) { transition-delay: 250ms; }
+  /* A visual beside its words waits for the words. */
+  html.js .split__art[data-reveal].is-in > * { transition-delay: 120ms; }
+  /* The podium: second and third rise, first place lands a beat later. */
+  html.js .podium > li { opacity: 0; transform: translateY(var(--rise)); transition: opacity 500ms var(--ease-out), transform 600ms var(--ease-out); }
+  html.js .is-in .podium > li { opacity: 1; transform: none; }
+  html.js .is-in .podium > li:nth-child(1) { transition-delay: 200ms; }
+  html.js .is-in .podium > li:nth-child(3) { transition-delay: 250ms; }
+  html.js .is-in .podium > li:nth-child(2) { transition-delay: 360ms; }
+  /* Privacy: each story frame opens from its foot, like a share sheet preview. */
+  html.js .frames[data-reveal] > .frame { clip-path: inset(100% 0 0 0 round var(--frame-r)); transform: none; opacity: 1;
+    transition: clip-path 600ms var(--ease-out); }
+  html.js .frames[data-reveal].is-in > .frame { clip-path: inset(0 0 0 0 round var(--frame-r)); }
+  html.js .frames[data-reveal].is-in > .frame:nth-child(2) { transition-delay: 70ms; }
+  html.js .frames[data-reveal].is-in > .frame:nth-child(3) { transition-delay: 130ms; }
+  /* The focal moment: the session's bar records left to right, then its key fills in. */
+  html.js .timeline .focusbar { clip-path: inset(0 100% 0 0 round 99px); transition: clip-path 800ms cubic-bezier(.4, 0, .2, 1) 120ms; }
+  html.js .is-in .timeline .focusbar { clip-path: inset(0 0 0 0 round 99px); }
+  html.js .timeline .key li { opacity: 0; transform: translateY(8px); transition: opacity 450ms var(--ease-out), transform 500ms var(--ease-out); }
+  html.js .is-in .timeline .key li { opacity: 1; transform: none; }
+  html.js .is-in .timeline .key li:nth-child(1) { transition-delay: 400ms; }
+  html.js .is-in .timeline .key li:nth-child(2) { transition-delay: 450ms; }
+  html.js .is-in .timeline .key li:nth-child(3) { transition-delay: 500ms; }
+  html.js .is-in .timeline .key li:nth-child(4) { transition-delay: 550ms; }
+  /* The share of time on task arrives with the key and counts up as it lands. */
+  html.js .timeline .big { opacity: 0; transform: translateY(8px); transition: opacity 450ms var(--ease-out) 600ms, transform 500ms var(--ease-out) 600ms; }
+  html.js .is-in .timeline .big { opacity: 1; transform: none; }
+  /* Dec 4, 2026 (motion): once the bar has recorded, the drawing plays like the time-lapse it stands for, 13 s a loop,
+     in step with the bar under it. A playhead crosses the bar; at its three dark-purple moments you glance away; across
+     the break the camera is off and the frame goes dark; the window darkens and the lamp warms as the session runs on.
+     Runs only while the card is on screen (.is-live), never with Reduce Motion. The bar's minutes are the example
+     session's (SAMPLE_SEGMENTS): away to 2.31%, 36.15 to 37.69% and from 97.69%; break 60.77 to 68.46%. */
+  .is-live .tl__play { opacity: 1; transition: opacity 300ms var(--ease-out) 1.1s; animation: tl-play 13s linear 1.1s infinite; }
+  @keyframes tl-play { from { transform: translateX(0); } to { transform: translateX(100%); } }
+  .is-live .tl-face { animation: tl-glance 13s var(--ease-in-out) 1.1s infinite; }
+  @keyframes tl-glance {
+    0%, 2.31% { transform: translateX(-5px); } 3.4%, 35.1% { transform: none; }
+    36.15%, 37.69% { transform: translateX(-5px); } 38.8%, 96.6% { transform: none; } 97.69%, 100% { transform: translateX(-5px); } }
+  .is-live .tl-off { animation: tl-off 13s var(--ease-out) 1.1s infinite; }
+  @keyframes tl-off { 0%, 60.77% { opacity: 0; } 61.8%, 68.46% { opacity: .82; } 69.5%, 100% { opacity: 0; } }
+  .is-live .tl-sky { animation: tl-dusk 13s linear 1.1s infinite; }
+  @keyframes tl-dusk { 0% { opacity: .3; } 94% { opacity: .04; } 100% { opacity: .3; } }
+  .is-live .tl-lamp { animation: tl-lamp 13s linear 1.1s infinite; }
+  @keyframes tl-lamp { 0% { opacity: .6; } 94% { opacity: 1; } 100% { opacity: .6; } }
 }
+/* The hero card's light (SHEEN_SCRIPT): a soft white bloom that fades in under the pointer and trails it. */
+.sheen { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; opacity: 0;
+  transition: opacity 450ms var(--ease-out); }
+.sheen i { position: absolute; left: -240px; top: -240px; width: 480px; height: 480px; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255,255,255,.1), rgba(180,140,255,.05) 50%, transparent); mix-blend-mode: screen; }
+.score.is-lit .sheen { opacity: 1; transition-duration: 250ms; }
+@media (prefers-reduced-motion: no-preference) and (max-width: 639px) { :root { --rise: 10px; } }
+/* Reduce Motion: sections still arrive, by a short fade with no movement. */
+@media (prefers-reduced-motion: reduce) {
+  html.js [data-reveal] > * { opacity: 0; transition: opacity 200ms linear; }
+  html.js [data-reveal].is-in > * { opacity: 1; }
+}
+@media print { html.js [data-reveal] > *, html.js .podium > li, html.js .timeline .focusbar, html.js .timeline .key li, html.js .timeline .big,
+  html.js .frames > .frame { opacity: 1 !important; transform: none !important; clip-path: none !important; } }
 </style>
 </head>
-<body class="home">
-<div class="bar"><nav><a class="brand" href="./"><img src="logo.png" alt="">Kairos</a><a href="#how">How it works</a>
-<a href="#groups">Groups</a><a href="support/">Support</a><a class="pill" href="https://testflight.apple.com/join/U346EgSp" data-join>Join the beta</a></nav></div>
-<main>
+<body>
+<header class="nav"><div class="wrap"><a class="skip-link" href="#top">Skip to content</a><a class="brand" href="./"><img src="logo.png" alt="" width="30" height="30">Kairos</a><nav class="nav__links" aria-label="Main"><a href="#how">How it works</a><a href="#score">Focus Score</a><a href="#groups">Groups</a><a href="support/">Support</a></nav><a class="btn btn--primary" href="https://testflight.apple.com/join/U346EgSp" data-join="beta/">Join the beta</a></div></header>
+<main id="top">
 
-<div class="top">
-  <div>
-    <p class="eyebrow">Free iPhone beta</p>
-    <h1>Stop tracking hours.<br>Start tracking <em>focus.</em></h1>
-    <p class="lead">Kairos records each study session with your iPhone's front camera and turns it into a
-    time-lapse and a Focus Score out of 100: a measure of how much of that time you spent on task.</p>
-    <div class="ctas"><a class="join" href="https://testflight.apple.com/join/U346EgSp" data-join>Join the beta</a><a class="ghost" href="#how">How it works ↓</a></div>
-    <p class="small">Free on TestFlight. Requires iOS 26 or later. <a href="beta/">How to join</a></p>
+<section class="hero" style="--hm: 1" data-enter aria-labelledby="hero-h"><div class="wrap"><div class="hero-text grid">
+  <div class="hero__words">
+    <h1 id="hero-h" class="rise">A focus tracker for getting things done</h1>
+    <p class="lead rise">Kairos records each study session with your iPhone’s front camera and turns it into a
+    time-lapse and a Focus Score out of 100 that shows how much of that time you spent on task.</p>
+    <div class="btn-row rise"><a class="btn btn--primary" href="https://testflight.apple.com/join/U346EgSp" data-join="beta/">Join the beta</a>
+    <a class="btn btn--secondary" href="#how">See how it works</a></div>
+    <p class="notice rise">Free beta on TestFlight · Requires iOS 26 or later</p>
   </div>
-  <div class="lit" style="justify-self:center;width:100%;max-width:420px">
-  <div class="glass score" role="img" aria-label="An example session: Organic Chemistry, Focus Score 82, 148 Focus Points, 1 hour 52 minutes focused">
-    <header><span>Focus session</span><span>Tue, Dec 1</span></header>
-    <h3>Organic Chemistry</h3>
-    <div class="focusbar" aria-hidden="true"><i style="flex:3;background:rgba(42,14,92,.7)"></i><i style="flex:22;background:var(--purple)"></i><i style="flex:1;background:rgba(42,14,92,.7)"></i><i style="flex:10;background:var(--purple)"></i><i style="flex:4;background:transparent"></i><i style="flex:18;background:var(--purple)"></i><i style="flex:2;background:rgba(42,14,92,.7)"></i><i style="flex:12;background:var(--purple)"></i></div>
-    <div class="legend" aria-hidden="true"><span style="--c:var(--purple)">Focused</span><span style="--c:#4a2a86">Distracted / away</span><span style="--c:rgba(255,255,255,.16)">Break</span></div>
-    <svg class="ring" viewBox="0 0 215 215" aria-hidden="true"><defs><filter id="hero-blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="8.2"/></filter><mask id="hero-m" maskUnits="userSpaceOnUse" x="0" y="0" width="215.0" height="215.0"><path class="sweep" d="M107.5 23.5A84.0 84.0 0 1 1 107.5 191.5A84.0 84.0 0 1 1 107.5 23.5" pathLength="100" fill="none" stroke="#fff" stroke-width="16.0" stroke-linecap="round" stroke-dasharray="82.0 100" style="--to:82.0"/></mask><mask id="hero-mg" maskUnits="userSpaceOnUse" x="0" y="0" width="215.0" height="215.0"><path class="sweep" d="M107.5 23.5A84.0 84.0 0 1 1 107.5 191.5A84.0 84.0 0 1 1 107.5 23.5" pathLength="100" fill="none" stroke="#fff" stroke-width="49.0" stroke-linecap="round" stroke-dasharray="82.0 100" style="--to:82.0"/></mask></defs><circle cx="107.5" cy="107.5" r="84.0" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="15.0"/><g mask="url(#hero-mg)"><g filter="url(#hero-blur)" opacity=".6"><g fill="none" stroke-width="15.0"><path d="M107.50 23.50A84.0 84.0 0 0 1 112.79 23.67" stroke="#7B3FF2"/><path d="M111.91 23.62A84.0 84.0 0 0 1 117.19 24.06" stroke="#7C40F2"/><path d="M116.32 23.96A84.0 84.0 0 0 1 121.56 24.69" stroke="#7C41F2"/><path d="M120.69 24.54A84.0 84.0 0 0 1 125.89 25.54" stroke="#7D42F2"/><path d="M125.03 25.35A84.0 84.0 0 0 1 130.18 26.62" stroke="#7E43F3"/><path d="M129.33 26.39A84.0 84.0 0 0 1 134.39 27.92" stroke="#7E43F3"/><path d="M133.56 27.64A84.0 84.0 0 0 1 138.54 29.45" stroke="#7F44F3"/><path d="M137.72 29.12A84.0 84.0 0 0 1 142.60 31.18" stroke="#7F45F3"/><path d="M141.80 30.82A84.0 84.0 0 0 1 146.56 33.13" stroke="#8046F3"/><path d="M145.78 32.73A84.0 84.0 0 0 1 150.41 35.29" stroke="#8146F3"/><path d="M149.66 34.84A84.0 84.0 0 0 1 154.15 37.64" stroke="#8147F3"/><path d="M153.42 37.16A84.0 84.0 0 0 1 157.76 40.19" stroke="#8248F4"/><path d="M157.05 39.67A84.0 84.0 0 0 1 161.22 42.93" stroke="#8249F4"/><path d="M160.54 42.37A84.0 84.0 0 0 1 164.54 45.84" stroke="#834AF4"/><path d="M163.89 45.24A84.0 84.0 0 0 1 167.70 48.92" stroke="#834AF4"/><path d="M167.09 48.29A84.0 84.0 0 0 1 170.70 52.17" stroke="#844BF4"/><path d="M170.12 51.51A84.0 84.0 0 0 1 173.52 55.56" stroke="#854CF4"/><path d="M172.97 54.87A84.0 84.0 0 0 1 176.16 59.10" stroke="#854DF4"/><path d="M175.65 58.39A84.0 84.0 0 0 1 178.61 62.78" stroke="#864EF4"/><path d="M178.13 62.04A84.0 84.0 0 0 1 180.86 66.58" stroke="#864EF5"/><path d="M180.42 65.81A84.0 84.0 0 0 1 182.91 70.49" stroke="#874FF5"/><path d="M182.51 69.70A84.0 84.0 0 0 1 184.75 74.50" stroke="#8850F5"/><path d="M184.40 73.70A84.0 84.0 0 0 1 186.37 78.61" stroke="#8851F5"/><path d="M186.07 77.78A84.0 84.0 0 0 1 187.78 82.79" stroke="#8951F5"/><path d="M187.52 81.95A84.0 84.0 0 0 1 188.97 87.05" stroke="#8952F5"/><path d="M188.75 86.19A84.0 84.0 0 0 1 189.93 91.35" stroke="#8A53F5"/><path d="M189.76 90.49A84.0 84.0 0 0 1 190.67 95.71" stroke="#8A54F6"/><path d="M190.54 94.84A84.0 84.0 0 0 1 191.17 100.10" stroke="#8B55F6"/><path d="M191.09 99.22A84.0 84.0 0 0 1 191.45 104.50" stroke="#8C55F6"/><path d="M191.41 103.62A84.0 84.0 0 0 1 191.49 108.92" stroke="#8C56F6"/><path d="M191.50 108.04A84.0 84.0 0 0 1 191.30 113.33" stroke="#8D57F6"/><path d="M191.35 112.45A84.0 84.0 0 0 1 190.88 117.73" stroke="#8D58F6"/><path d="M190.98 116.85A84.0 84.0 0 0 1 190.22 122.09" stroke="#8E59F6"/><path d="M190.37 121.23A84.0 84.0 0 0 1 189.34 126.42" stroke="#8E59F6"/><path d="M189.54 125.56A84.0 84.0 0 0 1 188.23 130.69" stroke="#8F5AF7"/><path d="M188.47 129.85A84.0 84.0 0 0 1 186.90 134.90" stroke="#905BF7"/><path d="M187.19 134.07A84.0 84.0 0 0 1 185.35 139.04" stroke="#905CF7"/><path d="M185.68 138.22A84.0 84.0 0 0 1 183.59 143.09" stroke="#915CF7"/><path d="M183.96 142.29A84.0 84.0 0 0 1 181.61 147.04" stroke="#915DF7"/><path d="M182.02 146.26A84.0 84.0 0 0 1 179.43 150.88" stroke="#925EF7"/><path d="M179.88 150.12A84.0 84.0 0 0 1 177.06 154.60" stroke="#935FF7"/><path d="M177.54 153.87A84.0 84.0 0 0 1 174.48 158.19" stroke="#9360F8"/><path d="M175.01 157.48A84.0 84.0 0 0 1 171.73 161.64" stroke="#9460F8"/><path d="M172.29 160.96A84.0 84.0 0 0 1 168.79 164.94" stroke="#9461F8"/><path d="M169.39 164.29A84.0 84.0 0 0 1 165.69 168.08" stroke="#9562F8"/><path d="M166.32 167.47A84.0 84.0 0 0 1 162.43 171.05" stroke="#9563F8"/><path d="M163.09 170.47A84.0 84.0 0 0 1 159.01 173.85" stroke="#9664F8"/><path d="M159.70 173.31A84.0 84.0 0 0 1 155.45 176.47" stroke="#9764F8"/><path d="M156.17 175.96A84.0 84.0 0 0 1 151.76 178.89" stroke="#9765F8"/><path d="M152.51 178.42A84.0 84.0 0 0 1 147.95 181.12" stroke="#9866F9"/><path d="M148.72 180.69A84.0 84.0 0 0 1 144.03 183.14" stroke="#9867F9"/><path d="M144.82 182.76A84.0 84.0 0 0 1 140.00 184.96" stroke="#9967F9"/><path d="M140.81 184.61A84.0 84.0 0 0 1 135.89 186.56" stroke="#9A68F9"/><path d="M136.71 186.26A84.0 84.0 0 0 1 131.69 187.94" stroke="#9A69F9"/><path d="M132.53 187.68A84.0 84.0 0 0 1 127.43 189.10" stroke="#9B6AF9"/><path d="M128.29 188.89A84.0 84.0 0 0 1 123.12 190.04" stroke="#9B6BF9"/><path d="M123.98 189.87A84.0 84.0 0 0 1 118.76 190.74" stroke="#9C6BF9"/><path d="M119.63 190.62A84.0 84.0 0 0 1 114.37 191.22" stroke="#9C6CFA"/><path d="M115.24 191.14A84.0 84.0 0 0 1 109.96 191.46" stroke="#9D6DFA"/><path d="M110.84 191.43A84.0 84.0 0 0 1 105.54 191.48" stroke="#9E6EFA"/><path d="M106.42 191.49A84.0 84.0 0 0 1 101.13 191.26" stroke="#9E6FFA"/><path d="M102.01 191.32A84.0 84.0 0 0 1 96.74 190.81" stroke="#9F6FFA"/><path d="M97.61 190.92A84.0 84.0 0 0 1 92.38 190.13" stroke="#9F70FA"/><path d="M93.24 190.28A84.0 84.0 0 0 1 88.06 189.22" stroke="#A071FA"/><path d="M88.91 189.42A84.0 84.0 0 0 1 83.79 188.08" stroke="#A172FB"/><path d="M84.63 188.33A84.0 84.0 0 0 1 79.59 186.73" stroke="#A172FB"/><path d="M80.42 187.01A84.0 84.0 0 0 1 75.46 185.15" stroke="#A273FB"/><path d="M76.28 185.48A84.0 84.0 0 0 1 71.43 183.36" stroke="#A274FB"/><path d="M72.22 183.73A84.0 84.0 0 0 1 67.49 181.36" stroke="#A375FB"/><path d="M68.27 181.77A84.0 84.0 0 0 1 63.66 179.15" stroke="#A376FB"/><path d="M64.42 179.61A84.0 84.0 0 0 1 59.96 176.75" stroke="#A476FB"/><path d="M60.69 177.25A84.0 84.0 0 0 1 56.39 174.16" stroke="#A577FB"/><path d="M57.09 174.69A84.0 84.0 0 0 1 52.95 171.38" stroke="#A578FC"/><path d="M53.63 171.95A84.0 84.0 0 0 1 49.67 168.43" stroke="#A679FC"/><path d="M50.31 169.03A84.0 84.0 0 0 1 46.55 165.30" stroke="#A67AFC"/><path d="M47.16 165.94A84.0 84.0 0 0 1 43.60 162.02" stroke="#A77AFC"/><path d="M44.17 162.69A84.0 84.0 0 0 1 40.82 158.59" stroke="#A77BFC"/><path d="M41.36 159.28A84.0 84.0 0 0 1 38.23 155.01" stroke="#A87CFC"/><path d="M38.73 155.73A84.0 84.0 0 0 1 35.83 151.31" stroke="#A97DFC"/><path d="M36.29 152.05A84.0 84.0 0 0 1 33.62 147.48" stroke="#A97DFD"/><path d="M34.05 148.25A84.0 84.0 0 0 1 31.62 143.54" stroke="#AA7EFD"/><path d="M32.01 144.33A84.0 84.0 0 0 1 29.84 139.50" stroke="#AA7FFD"/><path d="M30.18 140.32A84.0 84.0 0 0 1 28.26 135.38" stroke="#AB80FD"/><path d="M28.56 136.21A84.0 84.0 0 0 1 26.91 131.18" stroke="#AC81FD"/><path d="M27.16 132.02A84.0 84.0 0 0 1 25.77 126.91" stroke="#AC81FD"/><path d="M25.98 127.76A84.0 84.0 0 0 1 24.87 122.59" stroke="#AD82FD"/><path d="M25.03 123.45A84.0 84.0 0 0 1 24.19 118.22" stroke="#AD83FD"/><path d="M24.30 119.10A84.0 84.0 0 0 1 23.74 113.83" stroke="#AE84FE"/><path d="M23.81 114.71A84.0 84.0 0 0 1 23.52 109.42" stroke="#AE85FE"/><path d="M23.55 110.30A84.0 84.0 0 0 1 23.54 105.01" stroke="#AF85FE"/><path d="M23.52 105.88A84.0 84.0 0 0 1 23.78 100.60" stroke="#B086FE"/><path d="M23.72 101.47A84.0 84.0 0 0 1 24.26 96.21" stroke="#B087FE"/><path d="M24.15 97.08A84.0 84.0 0 0 1 24.97 91.85" stroke="#B188FE"/><path d="M24.81 92.71A84.0 84.0 0 0 1 25.91 87.53" stroke="#B188FE"/><path d="M25.70 88.39A84.0 84.0 0 0 1 27.07 83.27" stroke="#B289FF"/><path d="M26.82 84.12A84.0 84.0 0 0 1 28.45 79.08" stroke="#B38AFF"/><path d="M28.16 79.91A84.0 84.0 0 0 1 30.06 74.97" stroke="#B38BFF"/><path d="M29.72 75.78A84.0 84.0 0 0 1 31.49 71.73" stroke="#B48CFF"/></g><circle cx="107.50" cy="23.50" r="7.5" fill="#7B3FF2"/><circle cx="31.49" cy="71.73" r="7.5" fill="#B48CFF"/></g></g><g mask="url(#hero-m)"><g fill="none" stroke-width="15.0"><path d="M107.50 23.50A84.0 84.0 0 0 1 112.79 23.67" stroke="#7B3FF2"/><path d="M111.91 23.62A84.0 84.0 0 0 1 117.19 24.06" stroke="#7C40F2"/><path d="M116.32 23.96A84.0 84.0 0 0 1 121.56 24.69" stroke="#7C41F2"/><path d="M120.69 24.54A84.0 84.0 0 0 1 125.89 25.54" stroke="#7D42F2"/><path d="M125.03 25.35A84.0 84.0 0 0 1 130.18 26.62" stroke="#7E43F3"/><path d="M129.33 26.39A84.0 84.0 0 0 1 134.39 27.92" stroke="#7E43F3"/><path d="M133.56 27.64A84.0 84.0 0 0 1 138.54 29.45" stroke="#7F44F3"/><path d="M137.72 29.12A84.0 84.0 0 0 1 142.60 31.18" stroke="#7F45F3"/><path d="M141.80 30.82A84.0 84.0 0 0 1 146.56 33.13" stroke="#8046F3"/><path d="M145.78 32.73A84.0 84.0 0 0 1 150.41 35.29" stroke="#8146F3"/><path d="M149.66 34.84A84.0 84.0 0 0 1 154.15 37.64" stroke="#8147F3"/><path d="M153.42 37.16A84.0 84.0 0 0 1 157.76 40.19" stroke="#8248F4"/><path d="M157.05 39.67A84.0 84.0 0 0 1 161.22 42.93" stroke="#8249F4"/><path d="M160.54 42.37A84.0 84.0 0 0 1 164.54 45.84" stroke="#834AF4"/><path d="M163.89 45.24A84.0 84.0 0 0 1 167.70 48.92" stroke="#834AF4"/><path d="M167.09 48.29A84.0 84.0 0 0 1 170.70 52.17" stroke="#844BF4"/><path d="M170.12 51.51A84.0 84.0 0 0 1 173.52 55.56" stroke="#854CF4"/><path d="M172.97 54.87A84.0 84.0 0 0 1 176.16 59.10" stroke="#854DF4"/><path d="M175.65 58.39A84.0 84.0 0 0 1 178.61 62.78" stroke="#864EF4"/><path d="M178.13 62.04A84.0 84.0 0 0 1 180.86 66.58" stroke="#864EF5"/><path d="M180.42 65.81A84.0 84.0 0 0 1 182.91 70.49" stroke="#874FF5"/><path d="M182.51 69.70A84.0 84.0 0 0 1 184.75 74.50" stroke="#8850F5"/><path d="M184.40 73.70A84.0 84.0 0 0 1 186.37 78.61" stroke="#8851F5"/><path d="M186.07 77.78A84.0 84.0 0 0 1 187.78 82.79" stroke="#8951F5"/><path d="M187.52 81.95A84.0 84.0 0 0 1 188.97 87.05" stroke="#8952F5"/><path d="M188.75 86.19A84.0 84.0 0 0 1 189.93 91.35" stroke="#8A53F5"/><path d="M189.76 90.49A84.0 84.0 0 0 1 190.67 95.71" stroke="#8A54F6"/><path d="M190.54 94.84A84.0 84.0 0 0 1 191.17 100.10" stroke="#8B55F6"/><path d="M191.09 99.22A84.0 84.0 0 0 1 191.45 104.50" stroke="#8C55F6"/><path d="M191.41 103.62A84.0 84.0 0 0 1 191.49 108.92" stroke="#8C56F6"/><path d="M191.50 108.04A84.0 84.0 0 0 1 191.30 113.33" stroke="#8D57F6"/><path d="M191.35 112.45A84.0 84.0 0 0 1 190.88 117.73" stroke="#8D58F6"/><path d="M190.98 116.85A84.0 84.0 0 0 1 190.22 122.09" stroke="#8E59F6"/><path d="M190.37 121.23A84.0 84.0 0 0 1 189.34 126.42" stroke="#8E59F6"/><path d="M189.54 125.56A84.0 84.0 0 0 1 188.23 130.69" stroke="#8F5AF7"/><path d="M188.47 129.85A84.0 84.0 0 0 1 186.90 134.90" stroke="#905BF7"/><path d="M187.19 134.07A84.0 84.0 0 0 1 185.35 139.04" stroke="#905CF7"/><path d="M185.68 138.22A84.0 84.0 0 0 1 183.59 143.09" stroke="#915CF7"/><path d="M183.96 142.29A84.0 84.0 0 0 1 181.61 147.04" stroke="#915DF7"/><path d="M182.02 146.26A84.0 84.0 0 0 1 179.43 150.88" stroke="#925EF7"/><path d="M179.88 150.12A84.0 84.0 0 0 1 177.06 154.60" stroke="#935FF7"/><path d="M177.54 153.87A84.0 84.0 0 0 1 174.48 158.19" stroke="#9360F8"/><path d="M175.01 157.48A84.0 84.0 0 0 1 171.73 161.64" stroke="#9460F8"/><path d="M172.29 160.96A84.0 84.0 0 0 1 168.79 164.94" stroke="#9461F8"/><path d="M169.39 164.29A84.0 84.0 0 0 1 165.69 168.08" stroke="#9562F8"/><path d="M166.32 167.47A84.0 84.0 0 0 1 162.43 171.05" stroke="#9563F8"/><path d="M163.09 170.47A84.0 84.0 0 0 1 159.01 173.85" stroke="#9664F8"/><path d="M159.70 173.31A84.0 84.0 0 0 1 155.45 176.47" stroke="#9764F8"/><path d="M156.17 175.96A84.0 84.0 0 0 1 151.76 178.89" stroke="#9765F8"/><path d="M152.51 178.42A84.0 84.0 0 0 1 147.95 181.12" stroke="#9866F9"/><path d="M148.72 180.69A84.0 84.0 0 0 1 144.03 183.14" stroke="#9867F9"/><path d="M144.82 182.76A84.0 84.0 0 0 1 140.00 184.96" stroke="#9967F9"/><path d="M140.81 184.61A84.0 84.0 0 0 1 135.89 186.56" stroke="#9A68F9"/><path d="M136.71 186.26A84.0 84.0 0 0 1 131.69 187.94" stroke="#9A69F9"/><path d="M132.53 187.68A84.0 84.0 0 0 1 127.43 189.10" stroke="#9B6AF9"/><path d="M128.29 188.89A84.0 84.0 0 0 1 123.12 190.04" stroke="#9B6BF9"/><path d="M123.98 189.87A84.0 84.0 0 0 1 118.76 190.74" stroke="#9C6BF9"/><path d="M119.63 190.62A84.0 84.0 0 0 1 114.37 191.22" stroke="#9C6CFA"/><path d="M115.24 191.14A84.0 84.0 0 0 1 109.96 191.46" stroke="#9D6DFA"/><path d="M110.84 191.43A84.0 84.0 0 0 1 105.54 191.48" stroke="#9E6EFA"/><path d="M106.42 191.49A84.0 84.0 0 0 1 101.13 191.26" stroke="#9E6FFA"/><path d="M102.01 191.32A84.0 84.0 0 0 1 96.74 190.81" stroke="#9F6FFA"/><path d="M97.61 190.92A84.0 84.0 0 0 1 92.38 190.13" stroke="#9F70FA"/><path d="M93.24 190.28A84.0 84.0 0 0 1 88.06 189.22" stroke="#A071FA"/><path d="M88.91 189.42A84.0 84.0 0 0 1 83.79 188.08" stroke="#A172FB"/><path d="M84.63 188.33A84.0 84.0 0 0 1 79.59 186.73" stroke="#A172FB"/><path d="M80.42 187.01A84.0 84.0 0 0 1 75.46 185.15" stroke="#A273FB"/><path d="M76.28 185.48A84.0 84.0 0 0 1 71.43 183.36" stroke="#A274FB"/><path d="M72.22 183.73A84.0 84.0 0 0 1 67.49 181.36" stroke="#A375FB"/><path d="M68.27 181.77A84.0 84.0 0 0 1 63.66 179.15" stroke="#A376FB"/><path d="M64.42 179.61A84.0 84.0 0 0 1 59.96 176.75" stroke="#A476FB"/><path d="M60.69 177.25A84.0 84.0 0 0 1 56.39 174.16" stroke="#A577FB"/><path d="M57.09 174.69A84.0 84.0 0 0 1 52.95 171.38" stroke="#A578FC"/><path d="M53.63 171.95A84.0 84.0 0 0 1 49.67 168.43" stroke="#A679FC"/><path d="M50.31 169.03A84.0 84.0 0 0 1 46.55 165.30" stroke="#A67AFC"/><path d="M47.16 165.94A84.0 84.0 0 0 1 43.60 162.02" stroke="#A77AFC"/><path d="M44.17 162.69A84.0 84.0 0 0 1 40.82 158.59" stroke="#A77BFC"/><path d="M41.36 159.28A84.0 84.0 0 0 1 38.23 155.01" stroke="#A87CFC"/><path d="M38.73 155.73A84.0 84.0 0 0 1 35.83 151.31" stroke="#A97DFC"/><path d="M36.29 152.05A84.0 84.0 0 0 1 33.62 147.48" stroke="#A97DFD"/><path d="M34.05 148.25A84.0 84.0 0 0 1 31.62 143.54" stroke="#AA7EFD"/><path d="M32.01 144.33A84.0 84.0 0 0 1 29.84 139.50" stroke="#AA7FFD"/><path d="M30.18 140.32A84.0 84.0 0 0 1 28.26 135.38" stroke="#AB80FD"/><path d="M28.56 136.21A84.0 84.0 0 0 1 26.91 131.18" stroke="#AC81FD"/><path d="M27.16 132.02A84.0 84.0 0 0 1 25.77 126.91" stroke="#AC81FD"/><path d="M25.98 127.76A84.0 84.0 0 0 1 24.87 122.59" stroke="#AD82FD"/><path d="M25.03 123.45A84.0 84.0 0 0 1 24.19 118.22" stroke="#AD83FD"/><path d="M24.30 119.10A84.0 84.0 0 0 1 23.74 113.83" stroke="#AE84FE"/><path d="M23.81 114.71A84.0 84.0 0 0 1 23.52 109.42" stroke="#AE85FE"/><path d="M23.55 110.30A84.0 84.0 0 0 1 23.54 105.01" stroke="#AF85FE"/><path d="M23.52 105.88A84.0 84.0 0 0 1 23.78 100.60" stroke="#B086FE"/><path d="M23.72 101.47A84.0 84.0 0 0 1 24.26 96.21" stroke="#B087FE"/><path d="M24.15 97.08A84.0 84.0 0 0 1 24.97 91.85" stroke="#B188FE"/><path d="M24.81 92.71A84.0 84.0 0 0 1 25.91 87.53" stroke="#B188FE"/><path d="M25.70 88.39A84.0 84.0 0 0 1 27.07 83.27" stroke="#B289FF"/><path d="M26.82 84.12A84.0 84.0 0 0 1 28.45 79.08" stroke="#B38AFF"/><path d="M28.16 79.91A84.0 84.0 0 0 1 30.06 74.97" stroke="#B38BFF"/><path d="M29.72 75.78A84.0 84.0 0 0 1 31.49 71.73" stroke="#B48CFF"/></g><circle cx="107.50" cy="23.50" r="7.5" fill="#7B3FF2"/><circle cx="31.49" cy="71.73" r="7.5" fill="#B48CFF"/></g><text x="107.5" y="116.7" text-anchor="middle" class="ring-num" font-size="54" data-count="82">82</text><text x="107.5" y="137.7" text-anchor="middle" class="ring-label">FOCUS</text></svg>
-    <p class="pts rounded">148 Focus Points</p>
-    <p class="sub">1h 52m focused · 2h studied · 1 break</p>
+  <div class="hero__art settle">
+  <div class="card card--lit score" data-ui role="img" aria-label="An example session: Organic Chemistry, Focus Score 82, 148 Focus Points, 1 hour 52 minutes focused">
+    <span class="sheen" aria-hidden="true"><i></i></span>
+    <div class="score__head"><p class="score__title">Organic Chemistry</p><span class="label">Tue, Dec 1</span></div>
+    <div class="focusbar" aria-hidden="true"><i style="flex:3;background:#4A2A86"></i><i style="flex:44;background:var(--violet)"></i><i style="flex:2;background:#4A2A86"></i><i style="flex:30;background:var(--violet)"></i><i style="flex:10;background:transparent"></i><i style="flex:38;background:var(--violet)"></i><i style="flex:3;background:#4A2A86"></i></div>
+    <div class="score__body">
+      <svg class="ring" viewBox="0 0 215 215" aria-hidden="true"><defs><filter id="hero-blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="8.2"/></filter><mask id="hero-m" maskUnits="userSpaceOnUse" x="0" y="0" width="215.0" height="215.0"><path class="sweep" d="M107.5 23.5A84.0 84.0 0 1 1 107.5 191.5A84.0 84.0 0 1 1 107.5 23.5" pathLength="100" fill="none" stroke="#fff" stroke-width="16.0" stroke-linecap="round" stroke-dasharray="82.0 100" style="--to:82.0"/></mask><mask id="hero-mg" maskUnits="userSpaceOnUse" x="0" y="0" width="215.0" height="215.0"><path class="sweep" d="M107.5 23.5A84.0 84.0 0 1 1 107.5 191.5A84.0 84.0 0 1 1 107.5 23.5" pathLength="100" fill="none" stroke="#fff" stroke-width="49.0" stroke-linecap="round" stroke-dasharray="82.0 100" style="--to:82.0"/></mask></defs><circle cx="107.5" cy="107.5" r="84.0" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="15.0"/><g mask="url(#hero-mg)"><g filter="url(#hero-blur)" opacity=".6"><g fill="none" stroke-width="15.0"><path d="M107.50 23.50A84.0 84.0 0 0 1 112.79 23.67" stroke="#7B3FF2"/><path d="M111.91 23.62A84.0 84.0 0 0 1 117.19 24.06" stroke="#7C40F2"/><path d="M116.32 23.96A84.0 84.0 0 0 1 121.56 24.69" stroke="#7C41F2"/><path d="M120.69 24.54A84.0 84.0 0 0 1 125.89 25.54" stroke="#7D42F2"/><path d="M125.03 25.35A84.0 84.0 0 0 1 130.18 26.62" stroke="#7E43F3"/><path d="M129.33 26.39A84.0 84.0 0 0 1 134.39 27.92" stroke="#7E43F3"/><path d="M133.56 27.64A84.0 84.0 0 0 1 138.54 29.45" stroke="#7F44F3"/><path d="M137.72 29.12A84.0 84.0 0 0 1 142.60 31.18" stroke="#7F45F3"/><path d="M141.80 30.82A84.0 84.0 0 0 1 146.56 33.13" stroke="#8046F3"/><path d="M145.78 32.73A84.0 84.0 0 0 1 150.41 35.29" stroke="#8146F3"/><path d="M149.66 34.84A84.0 84.0 0 0 1 154.15 37.64" stroke="#8147F3"/><path d="M153.42 37.16A84.0 84.0 0 0 1 157.76 40.19" stroke="#8248F4"/><path d="M157.05 39.67A84.0 84.0 0 0 1 161.22 42.93" stroke="#8249F4"/><path d="M160.54 42.37A84.0 84.0 0 0 1 164.54 45.84" stroke="#834AF4"/><path d="M163.89 45.24A84.0 84.0 0 0 1 167.70 48.92" stroke="#834AF4"/><path d="M167.09 48.29A84.0 84.0 0 0 1 170.70 52.17" stroke="#844BF4"/><path d="M170.12 51.51A84.0 84.0 0 0 1 173.52 55.56" stroke="#854CF4"/><path d="M172.97 54.87A84.0 84.0 0 0 1 176.16 59.10" stroke="#854DF4"/><path d="M175.65 58.39A84.0 84.0 0 0 1 178.61 62.78" stroke="#864EF4"/><path d="M178.13 62.04A84.0 84.0 0 0 1 180.86 66.58" stroke="#864EF5"/><path d="M180.42 65.81A84.0 84.0 0 0 1 182.91 70.49" stroke="#874FF5"/><path d="M182.51 69.70A84.0 84.0 0 0 1 184.75 74.50" stroke="#8850F5"/><path d="M184.40 73.70A84.0 84.0 0 0 1 186.37 78.61" stroke="#8851F5"/><path d="M186.07 77.78A84.0 84.0 0 0 1 187.78 82.79" stroke="#8951F5"/><path d="M187.52 81.95A84.0 84.0 0 0 1 188.97 87.05" stroke="#8952F5"/><path d="M188.75 86.19A84.0 84.0 0 0 1 189.93 91.35" stroke="#8A53F5"/><path d="M189.76 90.49A84.0 84.0 0 0 1 190.67 95.71" stroke="#8A54F6"/><path d="M190.54 94.84A84.0 84.0 0 0 1 191.17 100.10" stroke="#8B55F6"/><path d="M191.09 99.22A84.0 84.0 0 0 1 191.45 104.50" stroke="#8C55F6"/><path d="M191.41 103.62A84.0 84.0 0 0 1 191.49 108.92" stroke="#8C56F6"/><path d="M191.50 108.04A84.0 84.0 0 0 1 191.30 113.33" stroke="#8D57F6"/><path d="M191.35 112.45A84.0 84.0 0 0 1 190.88 117.73" stroke="#8D58F6"/><path d="M190.98 116.85A84.0 84.0 0 0 1 190.22 122.09" stroke="#8E59F6"/><path d="M190.37 121.23A84.0 84.0 0 0 1 189.34 126.42" stroke="#8E59F6"/><path d="M189.54 125.56A84.0 84.0 0 0 1 188.23 130.69" stroke="#8F5AF7"/><path d="M188.47 129.85A84.0 84.0 0 0 1 186.90 134.90" stroke="#905BF7"/><path d="M187.19 134.07A84.0 84.0 0 0 1 185.35 139.04" stroke="#905CF7"/><path d="M185.68 138.22A84.0 84.0 0 0 1 183.59 143.09" stroke="#915CF7"/><path d="M183.96 142.29A84.0 84.0 0 0 1 181.61 147.04" stroke="#915DF7"/><path d="M182.02 146.26A84.0 84.0 0 0 1 179.43 150.88" stroke="#925EF7"/><path d="M179.88 150.12A84.0 84.0 0 0 1 177.06 154.60" stroke="#935FF7"/><path d="M177.54 153.87A84.0 84.0 0 0 1 174.48 158.19" stroke="#9360F8"/><path d="M175.01 157.48A84.0 84.0 0 0 1 171.73 161.64" stroke="#9460F8"/><path d="M172.29 160.96A84.0 84.0 0 0 1 168.79 164.94" stroke="#9461F8"/><path d="M169.39 164.29A84.0 84.0 0 0 1 165.69 168.08" stroke="#9562F8"/><path d="M166.32 167.47A84.0 84.0 0 0 1 162.43 171.05" stroke="#9563F8"/><path d="M163.09 170.47A84.0 84.0 0 0 1 159.01 173.85" stroke="#9664F8"/><path d="M159.70 173.31A84.0 84.0 0 0 1 155.45 176.47" stroke="#9764F8"/><path d="M156.17 175.96A84.0 84.0 0 0 1 151.76 178.89" stroke="#9765F8"/><path d="M152.51 178.42A84.0 84.0 0 0 1 147.95 181.12" stroke="#9866F9"/><path d="M148.72 180.69A84.0 84.0 0 0 1 144.03 183.14" stroke="#9867F9"/><path d="M144.82 182.76A84.0 84.0 0 0 1 140.00 184.96" stroke="#9967F9"/><path d="M140.81 184.61A84.0 84.0 0 0 1 135.89 186.56" stroke="#9A68F9"/><path d="M136.71 186.26A84.0 84.0 0 0 1 131.69 187.94" stroke="#9A69F9"/><path d="M132.53 187.68A84.0 84.0 0 0 1 127.43 189.10" stroke="#9B6AF9"/><path d="M128.29 188.89A84.0 84.0 0 0 1 123.12 190.04" stroke="#9B6BF9"/><path d="M123.98 189.87A84.0 84.0 0 0 1 118.76 190.74" stroke="#9C6BF9"/><path d="M119.63 190.62A84.0 84.0 0 0 1 114.37 191.22" stroke="#9C6CFA"/><path d="M115.24 191.14A84.0 84.0 0 0 1 109.96 191.46" stroke="#9D6DFA"/><path d="M110.84 191.43A84.0 84.0 0 0 1 105.54 191.48" stroke="#9E6EFA"/><path d="M106.42 191.49A84.0 84.0 0 0 1 101.13 191.26" stroke="#9E6FFA"/><path d="M102.01 191.32A84.0 84.0 0 0 1 96.74 190.81" stroke="#9F6FFA"/><path d="M97.61 190.92A84.0 84.0 0 0 1 92.38 190.13" stroke="#9F70FA"/><path d="M93.24 190.28A84.0 84.0 0 0 1 88.06 189.22" stroke="#A071FA"/><path d="M88.91 189.42A84.0 84.0 0 0 1 83.79 188.08" stroke="#A172FB"/><path d="M84.63 188.33A84.0 84.0 0 0 1 79.59 186.73" stroke="#A172FB"/><path d="M80.42 187.01A84.0 84.0 0 0 1 75.46 185.15" stroke="#A273FB"/><path d="M76.28 185.48A84.0 84.0 0 0 1 71.43 183.36" stroke="#A274FB"/><path d="M72.22 183.73A84.0 84.0 0 0 1 67.49 181.36" stroke="#A375FB"/><path d="M68.27 181.77A84.0 84.0 0 0 1 63.66 179.15" stroke="#A376FB"/><path d="M64.42 179.61A84.0 84.0 0 0 1 59.96 176.75" stroke="#A476FB"/><path d="M60.69 177.25A84.0 84.0 0 0 1 56.39 174.16" stroke="#A577FB"/><path d="M57.09 174.69A84.0 84.0 0 0 1 52.95 171.38" stroke="#A578FC"/><path d="M53.63 171.95A84.0 84.0 0 0 1 49.67 168.43" stroke="#A679FC"/><path d="M50.31 169.03A84.0 84.0 0 0 1 46.55 165.30" stroke="#A67AFC"/><path d="M47.16 165.94A84.0 84.0 0 0 1 43.60 162.02" stroke="#A77AFC"/><path d="M44.17 162.69A84.0 84.0 0 0 1 40.82 158.59" stroke="#A77BFC"/><path d="M41.36 159.28A84.0 84.0 0 0 1 38.23 155.01" stroke="#A87CFC"/><path d="M38.73 155.73A84.0 84.0 0 0 1 35.83 151.31" stroke="#A97DFC"/><path d="M36.29 152.05A84.0 84.0 0 0 1 33.62 147.48" stroke="#A97DFD"/><path d="M34.05 148.25A84.0 84.0 0 0 1 31.62 143.54" stroke="#AA7EFD"/><path d="M32.01 144.33A84.0 84.0 0 0 1 29.84 139.50" stroke="#AA7FFD"/><path d="M30.18 140.32A84.0 84.0 0 0 1 28.26 135.38" stroke="#AB80FD"/><path d="M28.56 136.21A84.0 84.0 0 0 1 26.91 131.18" stroke="#AC81FD"/><path d="M27.16 132.02A84.0 84.0 0 0 1 25.77 126.91" stroke="#AC81FD"/><path d="M25.98 127.76A84.0 84.0 0 0 1 24.87 122.59" stroke="#AD82FD"/><path d="M25.03 123.45A84.0 84.0 0 0 1 24.19 118.22" stroke="#AD83FD"/><path d="M24.30 119.10A84.0 84.0 0 0 1 23.74 113.83" stroke="#AE84FE"/><path d="M23.81 114.71A84.0 84.0 0 0 1 23.52 109.42" stroke="#AE85FE"/><path d="M23.55 110.30A84.0 84.0 0 0 1 23.54 105.01" stroke="#AF85FE"/><path d="M23.52 105.88A84.0 84.0 0 0 1 23.78 100.60" stroke="#B086FE"/><path d="M23.72 101.47A84.0 84.0 0 0 1 24.26 96.21" stroke="#B087FE"/><path d="M24.15 97.08A84.0 84.0 0 0 1 24.97 91.85" stroke="#B188FE"/><path d="M24.81 92.71A84.0 84.0 0 0 1 25.91 87.53" stroke="#B188FE"/><path d="M25.70 88.39A84.0 84.0 0 0 1 27.07 83.27" stroke="#B289FF"/><path d="M26.82 84.12A84.0 84.0 0 0 1 28.45 79.08" stroke="#B38AFF"/><path d="M28.16 79.91A84.0 84.0 0 0 1 30.06 74.97" stroke="#B38BFF"/><path d="M29.72 75.78A84.0 84.0 0 0 1 31.49 71.73" stroke="#B48CFF"/></g><circle cx="107.50" cy="23.50" r="7.5" fill="#7B3FF2"/><circle cx="31.49" cy="71.73" r="7.5" fill="#B48CFF"/></g></g><g mask="url(#hero-m)"><g fill="none" stroke-width="15.0"><path d="M107.50 23.50A84.0 84.0 0 0 1 112.79 23.67" stroke="#7B3FF2"/><path d="M111.91 23.62A84.0 84.0 0 0 1 117.19 24.06" stroke="#7C40F2"/><path d="M116.32 23.96A84.0 84.0 0 0 1 121.56 24.69" stroke="#7C41F2"/><path d="M120.69 24.54A84.0 84.0 0 0 1 125.89 25.54" stroke="#7D42F2"/><path d="M125.03 25.35A84.0 84.0 0 0 1 130.18 26.62" stroke="#7E43F3"/><path d="M129.33 26.39A84.0 84.0 0 0 1 134.39 27.92" stroke="#7E43F3"/><path d="M133.56 27.64A84.0 84.0 0 0 1 138.54 29.45" stroke="#7F44F3"/><path d="M137.72 29.12A84.0 84.0 0 0 1 142.60 31.18" stroke="#7F45F3"/><path d="M141.80 30.82A84.0 84.0 0 0 1 146.56 33.13" stroke="#8046F3"/><path d="M145.78 32.73A84.0 84.0 0 0 1 150.41 35.29" stroke="#8146F3"/><path d="M149.66 34.84A84.0 84.0 0 0 1 154.15 37.64" stroke="#8147F3"/><path d="M153.42 37.16A84.0 84.0 0 0 1 157.76 40.19" stroke="#8248F4"/><path d="M157.05 39.67A84.0 84.0 0 0 1 161.22 42.93" stroke="#8249F4"/><path d="M160.54 42.37A84.0 84.0 0 0 1 164.54 45.84" stroke="#834AF4"/><path d="M163.89 45.24A84.0 84.0 0 0 1 167.70 48.92" stroke="#834AF4"/><path d="M167.09 48.29A84.0 84.0 0 0 1 170.70 52.17" stroke="#844BF4"/><path d="M170.12 51.51A84.0 84.0 0 0 1 173.52 55.56" stroke="#854CF4"/><path d="M172.97 54.87A84.0 84.0 0 0 1 176.16 59.10" stroke="#854DF4"/><path d="M175.65 58.39A84.0 84.0 0 0 1 178.61 62.78" stroke="#864EF4"/><path d="M178.13 62.04A84.0 84.0 0 0 1 180.86 66.58" stroke="#864EF5"/><path d="M180.42 65.81A84.0 84.0 0 0 1 182.91 70.49" stroke="#874FF5"/><path d="M182.51 69.70A84.0 84.0 0 0 1 184.75 74.50" stroke="#8850F5"/><path d="M184.40 73.70A84.0 84.0 0 0 1 186.37 78.61" stroke="#8851F5"/><path d="M186.07 77.78A84.0 84.0 0 0 1 187.78 82.79" stroke="#8951F5"/><path d="M187.52 81.95A84.0 84.0 0 0 1 188.97 87.05" stroke="#8952F5"/><path d="M188.75 86.19A84.0 84.0 0 0 1 189.93 91.35" stroke="#8A53F5"/><path d="M189.76 90.49A84.0 84.0 0 0 1 190.67 95.71" stroke="#8A54F6"/><path d="M190.54 94.84A84.0 84.0 0 0 1 191.17 100.10" stroke="#8B55F6"/><path d="M191.09 99.22A84.0 84.0 0 0 1 191.45 104.50" stroke="#8C55F6"/><path d="M191.41 103.62A84.0 84.0 0 0 1 191.49 108.92" stroke="#8C56F6"/><path d="M191.50 108.04A84.0 84.0 0 0 1 191.30 113.33" stroke="#8D57F6"/><path d="M191.35 112.45A84.0 84.0 0 0 1 190.88 117.73" stroke="#8D58F6"/><path d="M190.98 116.85A84.0 84.0 0 0 1 190.22 122.09" stroke="#8E59F6"/><path d="M190.37 121.23A84.0 84.0 0 0 1 189.34 126.42" stroke="#8E59F6"/><path d="M189.54 125.56A84.0 84.0 0 0 1 188.23 130.69" stroke="#8F5AF7"/><path d="M188.47 129.85A84.0 84.0 0 0 1 186.90 134.90" stroke="#905BF7"/><path d="M187.19 134.07A84.0 84.0 0 0 1 185.35 139.04" stroke="#905CF7"/><path d="M185.68 138.22A84.0 84.0 0 0 1 183.59 143.09" stroke="#915CF7"/><path d="M183.96 142.29A84.0 84.0 0 0 1 181.61 147.04" stroke="#915DF7"/><path d="M182.02 146.26A84.0 84.0 0 0 1 179.43 150.88" stroke="#925EF7"/><path d="M179.88 150.12A84.0 84.0 0 0 1 177.06 154.60" stroke="#935FF7"/><path d="M177.54 153.87A84.0 84.0 0 0 1 174.48 158.19" stroke="#9360F8"/><path d="M175.01 157.48A84.0 84.0 0 0 1 171.73 161.64" stroke="#9460F8"/><path d="M172.29 160.96A84.0 84.0 0 0 1 168.79 164.94" stroke="#9461F8"/><path d="M169.39 164.29A84.0 84.0 0 0 1 165.69 168.08" stroke="#9562F8"/><path d="M166.32 167.47A84.0 84.0 0 0 1 162.43 171.05" stroke="#9563F8"/><path d="M163.09 170.47A84.0 84.0 0 0 1 159.01 173.85" stroke="#9664F8"/><path d="M159.70 173.31A84.0 84.0 0 0 1 155.45 176.47" stroke="#9764F8"/><path d="M156.17 175.96A84.0 84.0 0 0 1 151.76 178.89" stroke="#9765F8"/><path d="M152.51 178.42A84.0 84.0 0 0 1 147.95 181.12" stroke="#9866F9"/><path d="M148.72 180.69A84.0 84.0 0 0 1 144.03 183.14" stroke="#9867F9"/><path d="M144.82 182.76A84.0 84.0 0 0 1 140.00 184.96" stroke="#9967F9"/><path d="M140.81 184.61A84.0 84.0 0 0 1 135.89 186.56" stroke="#9A68F9"/><path d="M136.71 186.26A84.0 84.0 0 0 1 131.69 187.94" stroke="#9A69F9"/><path d="M132.53 187.68A84.0 84.0 0 0 1 127.43 189.10" stroke="#9B6AF9"/><path d="M128.29 188.89A84.0 84.0 0 0 1 123.12 190.04" stroke="#9B6BF9"/><path d="M123.98 189.87A84.0 84.0 0 0 1 118.76 190.74" stroke="#9C6BF9"/><path d="M119.63 190.62A84.0 84.0 0 0 1 114.37 191.22" stroke="#9C6CFA"/><path d="M115.24 191.14A84.0 84.0 0 0 1 109.96 191.46" stroke="#9D6DFA"/><path d="M110.84 191.43A84.0 84.0 0 0 1 105.54 191.48" stroke="#9E6EFA"/><path d="M106.42 191.49A84.0 84.0 0 0 1 101.13 191.26" stroke="#9E6FFA"/><path d="M102.01 191.32A84.0 84.0 0 0 1 96.74 190.81" stroke="#9F6FFA"/><path d="M97.61 190.92A84.0 84.0 0 0 1 92.38 190.13" stroke="#9F70FA"/><path d="M93.24 190.28A84.0 84.0 0 0 1 88.06 189.22" stroke="#A071FA"/><path d="M88.91 189.42A84.0 84.0 0 0 1 83.79 188.08" stroke="#A172FB"/><path d="M84.63 188.33A84.0 84.0 0 0 1 79.59 186.73" stroke="#A172FB"/><path d="M80.42 187.01A84.0 84.0 0 0 1 75.46 185.15" stroke="#A273FB"/><path d="M76.28 185.48A84.0 84.0 0 0 1 71.43 183.36" stroke="#A274FB"/><path d="M72.22 183.73A84.0 84.0 0 0 1 67.49 181.36" stroke="#A375FB"/><path d="M68.27 181.77A84.0 84.0 0 0 1 63.66 179.15" stroke="#A376FB"/><path d="M64.42 179.61A84.0 84.0 0 0 1 59.96 176.75" stroke="#A476FB"/><path d="M60.69 177.25A84.0 84.0 0 0 1 56.39 174.16" stroke="#A577FB"/><path d="M57.09 174.69A84.0 84.0 0 0 1 52.95 171.38" stroke="#A578FC"/><path d="M53.63 171.95A84.0 84.0 0 0 1 49.67 168.43" stroke="#A679FC"/><path d="M50.31 169.03A84.0 84.0 0 0 1 46.55 165.30" stroke="#A67AFC"/><path d="M47.16 165.94A84.0 84.0 0 0 1 43.60 162.02" stroke="#A77AFC"/><path d="M44.17 162.69A84.0 84.0 0 0 1 40.82 158.59" stroke="#A77BFC"/><path d="M41.36 159.28A84.0 84.0 0 0 1 38.23 155.01" stroke="#A87CFC"/><path d="M38.73 155.73A84.0 84.0 0 0 1 35.83 151.31" stroke="#A97DFC"/><path d="M36.29 152.05A84.0 84.0 0 0 1 33.62 147.48" stroke="#A97DFD"/><path d="M34.05 148.25A84.0 84.0 0 0 1 31.62 143.54" stroke="#AA7EFD"/><path d="M32.01 144.33A84.0 84.0 0 0 1 29.84 139.50" stroke="#AA7FFD"/><path d="M30.18 140.32A84.0 84.0 0 0 1 28.26 135.38" stroke="#AB80FD"/><path d="M28.56 136.21A84.0 84.0 0 0 1 26.91 131.18" stroke="#AC81FD"/><path d="M27.16 132.02A84.0 84.0 0 0 1 25.77 126.91" stroke="#AC81FD"/><path d="M25.98 127.76A84.0 84.0 0 0 1 24.87 122.59" stroke="#AD82FD"/><path d="M25.03 123.45A84.0 84.0 0 0 1 24.19 118.22" stroke="#AD83FD"/><path d="M24.30 119.10A84.0 84.0 0 0 1 23.74 113.83" stroke="#AE84FE"/><path d="M23.81 114.71A84.0 84.0 0 0 1 23.52 109.42" stroke="#AE85FE"/><path d="M23.55 110.30A84.0 84.0 0 0 1 23.54 105.01" stroke="#AF85FE"/><path d="M23.52 105.88A84.0 84.0 0 0 1 23.78 100.60" stroke="#B086FE"/><path d="M23.72 101.47A84.0 84.0 0 0 1 24.26 96.21" stroke="#B087FE"/><path d="M24.15 97.08A84.0 84.0 0 0 1 24.97 91.85" stroke="#B188FE"/><path d="M24.81 92.71A84.0 84.0 0 0 1 25.91 87.53" stroke="#B188FE"/><path d="M25.70 88.39A84.0 84.0 0 0 1 27.07 83.27" stroke="#B289FF"/><path d="M26.82 84.12A84.0 84.0 0 0 1 28.45 79.08" stroke="#B38AFF"/><path d="M28.16 79.91A84.0 84.0 0 0 1 30.06 74.97" stroke="#B38BFF"/><path d="M29.72 75.78A84.0 84.0 0 0 1 31.49 71.73" stroke="#B48CFF"/></g><circle cx="107.50" cy="23.50" r="7.5" fill="#7B3FF2"/><circle cx="31.49" cy="71.73" r="7.5" fill="#B48CFF"/></g><text x="107.5" y="116.0" text-anchor="middle" class="ring-num" font-size="54" data-count="82">82</text><text x="107.5" y="137.0" text-anchor="middle" class="ring-label">FOCUS</text></svg>
+      <p class="pts"><span class="pts__n">148</span> <span class="nw">Focus Points</span></p>
+      <p class="sub"><span class="nw">1h 52m focused</span><span class="sep"> · </span><span class="nw">2h studied · 1 break</span></p>
+    </div>
   </div>
   </div>
-</div>
+</div></div></section>
 
-<section id="how">
-  <p class="eyebrow">How it works</p>
-  <h2>Built to stay out of your way.</h2>
-  <p class="lead">Starting a session takes seconds. Kairos records and analyzes in the background, then reports
-  how the session went.</p>
-  <ol class="steps">
-    <li class="glass clear tile"><div class="shot"><div class="phone"><div class="screen mesh"><span class="start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z" fill="#fff"/></svg></span></div></div></div><p class="step">Step 1</p><h3>Set up</h3><p>Stand your
-    iPhone sideways where it can see you. Kairos calibrates to your position in the first minute, at a laptop or over
-    paper.</p></li>
-    <li class="glass clear tile"><div class="shot"><div class="phone"><div class="screen dark"><i class="rec"></i></div></div></div><p class="step">Step 2</p><h3>Study</h3><p>The screen
-    turns black to save battery while recording continues. When a focus block ends, Kairos offers a break, and you
-    choose when it starts.</p></li>
-    <li class="glass clear tile"><div class="shot"><div class="phone"><div class="screen mesh results"><div class="vid"><svg class="clip" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="clipbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#231a3d"/><stop offset="1" stop-color="#0e0a1a"/></linearGradient></defs><rect width="160" height="90" fill="url(#clipbg)"/><circle cx="80" cy="38" r="13" fill="rgba(255,255,255,.16)"/><path d="M52 78c0-15 12.5-24 28-24s28 9 28 24z" fill="rgba(255,255,255,.12)"/><rect y="72" width="160" height="18" fill="#2b2148"/><rect x="96" y="68" width="34" height="6" rx="1.5" fill="rgba(255,255,255,.2)"/></svg><div class="focusbar mini" aria-hidden="true"><i style="flex:3;background:rgba(42,14,92,.7)"></i><i style="flex:22;background:var(--purple)"></i><i style="flex:1;background:rgba(42,14,92,.7)"></i><i style="flex:10;background:var(--purple)"></i><i style="flex:4;background:transparent"></i><i style="flex:18;background:var(--purple)"></i><i style="flex:2;background:rgba(42,14,92,.7)"></i><i style="flex:12;background:var(--purple)"></i></div></div><div class="mini-card"><svg class="mini-ring" viewBox="0 0 120 120" aria-hidden="true"><defs><filter id="mini-blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4.4"/></filter></defs><circle cx="60.0" cy="60.0" r="40" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="8"/><g><g filter="url(#mini-blur)" opacity=".6"><g fill="none" stroke-width="8"><path d="M60.00 20.00A40 40 0 0 1 62.52 20.08" stroke="#7B3FF2"/><path d="M62.10 20.06A40 40 0 0 1 64.61 20.27" stroke="#7C40F2"/><path d="M64.20 20.22A40 40 0 0 1 66.70 20.56" stroke="#7C41F2"/><path d="M66.28 20.50A40 40 0 0 1 68.76 20.97" stroke="#7D42F2"/><path d="M68.35 20.88A40 40 0 0 1 70.80 21.49" stroke="#7E43F3"/><path d="M70.39 21.37A40 40 0 0 1 72.81 22.11" stroke="#7E43F3"/><path d="M72.41 21.97A40 40 0 0 1 74.78 22.83" stroke="#7F44F3"/><path d="M74.39 22.68A40 40 0 0 1 76.71 23.66" stroke="#7F45F3"/><path d="M76.33 23.49A40 40 0 0 1 78.60 24.59" stroke="#8046F3"/><path d="M78.23 24.39A40 40 0 0 1 80.44 25.61" stroke="#8146F3"/><path d="M80.07 25.40A40 40 0 0 1 82.21 26.74" stroke="#8147F3"/><path d="M81.86 26.50A40 40 0 0 1 83.93 27.95" stroke="#8248F4"/><path d="M83.59 27.70A40 40 0 0 1 85.58 29.25" stroke="#8249F4"/><path d="M85.26 28.98A40 40 0 0 1 87.16 30.64" stroke="#834AF4"/><path d="M86.85 30.35A40 40 0 0 1 88.67 32.11" stroke="#834AF4"/><path d="M88.37 31.81A40 40 0 0 1 90.09 33.65" stroke="#844BF4"/><path d="M89.82 33.34A40 40 0 0 1 91.44 35.27" stroke="#854CF4"/><path d="M91.18 34.94A40 40 0 0 1 92.69 36.95" stroke="#854DF4"/><path d="M92.45 36.61A40 40 0 0 1 93.86 38.70" stroke="#864EF4"/><path d="M93.64 38.35A40 40 0 0 1 94.93 40.51" stroke="#864EF5"/><path d="M94.73 40.15A40 40 0 0 1 95.91 42.38" stroke="#874FF5"/><path d="M95.72 42.00A40 40 0 0 1 96.78 44.29" stroke="#8850F5"/><path d="M96.62 43.90A40 40 0 0 1 97.56 46.24" stroke="#8851F5"/><path d="M97.41 45.85A40 40 0 0 1 98.23 48.23" stroke="#8951F5"/><path d="M98.11 47.83A40 40 0 0 1 98.80 50.26" stroke="#8952F5"/><path d="M98.69 49.85A40 40 0 0 1 99.25 52.31" stroke="#8A53F5"/><path d="M99.17 51.90A40 40 0 0 1 99.60 54.39" stroke="#8A54F6"/><path d="M99.54 53.97A40 40 0 0 1 99.84 56.47" stroke="#8B55F6"/><path d="M99.81 56.06A40 40 0 0 1 99.97 58.57" stroke="#8C55F6"/><path d="M99.96 58.15A40 40 0 0 1 99.99 60.68" stroke="#8C56F6"/><path d="M100.00 60.26A40 40 0 0 1 99.90 62.78" stroke="#8D57F6"/><path d="M99.93 62.36A40 40 0 0 1 99.70 64.87" stroke="#8D58F6"/><path d="M99.75 64.45A40 40 0 0 1 99.39 66.95" stroke="#8E59F6"/><path d="M99.46 66.54A40 40 0 0 1 98.97 69.01" stroke="#8E59F6"/><path d="M99.06 68.60A40 40 0 0 1 98.44 71.04" stroke="#8F5AF7"/><path d="M98.56 70.64A40 40 0 0 1 97.81 73.05" stroke="#905BF7"/><path d="M97.95 72.65A40 40 0 0 1 97.07 75.02" stroke="#905CF7"/><path d="M97.23 74.63A40 40 0 0 1 96.23 76.95" stroke="#915CF7"/><path d="M96.41 76.57A40 40 0 0 1 95.29 78.83" stroke="#915DF7"/><path d="M95.49 78.46A40 40 0 0 1 94.25 80.66" stroke="#925EF7"/><path d="M94.47 80.30A40 40 0 0 1 93.12 82.43" stroke="#935FF7"/><path d="M93.35 82.08A40 40 0 0 1 91.90 84.14" stroke="#9360F8"/><path d="M92.15 83.80A40 40 0 0 1 90.58 85.78" stroke="#9460F8"/><path d="M90.85 85.46A40 40 0 0 1 89.19 87.35" stroke="#9461F8"/><path d="M89.47 87.04A40 40 0 0 1 87.71 88.85" stroke="#9562F8"/><path d="M88.01 88.55A40 40 0 0 1 86.16 90.26" stroke="#9563F8"/><path d="M86.47 89.99A40 40 0 0 1 84.53 91.60" stroke="#9664F8"/><path d="M84.86 91.34A40 40 0 0 1 82.84 92.84" stroke="#9764F8"/><path d="M83.18 92.60A40 40 0 0 1 81.08 94.00" stroke="#9765F8"/><path d="M81.43 93.77A40 40 0 0 1 79.26 95.06" stroke="#9866F9"/><path d="M79.63 94.85A40 40 0 0 1 77.39 96.02" stroke="#9867F9"/><path d="M77.77 95.84A40 40 0 0 1 75.48 96.88" stroke="#9967F9"/><path d="M75.86 96.72A40 40 0 0 1 73.52 97.65" stroke="#9A68F9"/><path d="M73.91 97.50A40 40 0 0 1 71.52 98.31" stroke="#9A69F9"/><path d="M71.92 98.18A40 40 0 0 1 69.49 98.86" stroke="#9B6AF9"/><path d="M69.90 98.76A40 40 0 0 1 67.44 99.30" stroke="#9B6BF9"/><path d="M67.85 99.22A40 40 0 0 1 65.36 99.64" stroke="#9C6BF9"/><path d="M65.78 99.58A40 40 0 0 1 63.27 99.87" stroke="#9C6CFA"/><path d="M63.69 99.83A40 40 0 0 1 61.17 99.98" stroke="#9D6DFA"/><path d="M61.59 99.97A40 40 0 0 1 59.07 99.99" stroke="#9E6EFA"/><path d="M59.49 100.00A40 40 0 0 1 56.97 99.88" stroke="#9E6FFA"/><path d="M57.39 99.91A40 40 0 0 1 54.88 99.67" stroke="#9F6FFA"/><path d="M55.29 99.72A40 40 0 0 1 52.80 99.35" stroke="#9F70FA"/><path d="M53.21 99.42A40 40 0 0 1 50.74 98.91" stroke="#A071FA"/><path d="M51.15 99.01A40 40 0 0 1 48.71 98.37" stroke="#A172FB"/><path d="M49.11 98.49A40 40 0 0 1 46.71 97.73" stroke="#A172FB"/><path d="M47.10 97.86A40 40 0 0 1 44.74 96.98" stroke="#A273FB"/><path d="M45.13 97.13A40 40 0 0 1 42.82 96.12" stroke="#A274FB"/><path d="M43.20 96.30A40 40 0 0 1 40.95 95.17" stroke="#A375FB"/><path d="M41.32 95.37A40 40 0 0 1 39.13 94.12" stroke="#A376FB"/><path d="M39.48 94.34A40 40 0 0 1 37.36 92.98" stroke="#A476FB"/><path d="M37.71 93.21A40 40 0 0 1 35.66 91.74" stroke="#A577FB"/><path d="M35.99 92.00A40 40 0 0 1 34.03 90.42" stroke="#A578FC"/><path d="M34.35 90.69A40 40 0 0 1 32.46 89.01" stroke="#A679FC"/><path d="M32.77 89.30A40 40 0 0 1 30.98 87.52" stroke="#A67AFC"/><path d="M31.27 87.83A40 40 0 0 1 29.57 85.96" stroke="#A77AFC"/><path d="M29.84 86.28A40 40 0 0 1 28.25 84.33" stroke="#A77BFC"/><path d="M28.50 84.66A40 40 0 0 1 27.01 82.62" stroke="#A87CFC"/><path d="M27.25 82.97A40 40 0 0 1 25.87 80.86" stroke="#A97DFC"/><path d="M26.09 81.22A40 40 0 0 1 24.82 79.04" stroke="#A97DFD"/><path d="M25.02 79.40A40 40 0 0 1 23.87 77.16" stroke="#AA7EFD"/><path d="M24.05 77.54A40 40 0 0 1 23.02 75.24" stroke="#AA7FFD"/><path d="M23.18 75.63A40 40 0 0 1 22.27 73.28" stroke="#AB80FD"/><path d="M22.41 73.67A40 40 0 0 1 21.62 71.27" stroke="#AC81FD"/><path d="M21.74 71.68A40 40 0 0 1 21.08 69.24" stroke="#AC81FD"/><path d="M21.18 69.65A40 40 0 0 1 20.65 67.18" stroke="#AD82FD"/><path d="M20.73 67.60A40 40 0 0 1 20.33 65.11" stroke="#AD83FD"/><path d="M20.38 65.52A40 40 0 0 1 20.11 63.01" stroke="#AE84FE"/><path d="M20.15 63.43A40 40 0 0 1 20.01 60.91" stroke="#AE85FE"/><path d="M20.02 61.33A40 40 0 0 1 20.02 58.81" stroke="#AF85FE"/><path d="M20.01 59.23A40 40 0 0 1 20.14 56.71" stroke="#B086FE"/><path d="M20.10 57.13A40 40 0 0 1 20.36 54.62" stroke="#B087FE"/><path d="M20.31 55.04A40 40 0 0 1 20.70 52.55" stroke="#B188FE"/><path d="M20.62 52.96A40 40 0 0 1 21.15 50.49" stroke="#B188FE"/><path d="M21.05 50.90A40 40 0 0 1 21.70 48.46" stroke="#B289FF"/><path d="M21.58 48.86A40 40 0 0 1 22.36 46.47" stroke="#B38AFF"/><path d="M22.22 46.86A40 40 0 0 1 23.12 44.51" stroke="#B38BFF"/><path d="M22.96 44.89A40 40 0 0 1 23.81 42.97" stroke="#B48CFF"/></g><circle cx="60.00" cy="20.00" r="4.0" fill="#7B3FF2"/><circle cx="23.81" cy="42.97" r="4.0" fill="#B48CFF"/></g></g><g><g fill="none" stroke-width="8"><path d="M60.00 20.00A40 40 0 0 1 62.52 20.08" stroke="#7B3FF2"/><path d="M62.10 20.06A40 40 0 0 1 64.61 20.27" stroke="#7C40F2"/><path d="M64.20 20.22A40 40 0 0 1 66.70 20.56" stroke="#7C41F2"/><path d="M66.28 20.50A40 40 0 0 1 68.76 20.97" stroke="#7D42F2"/><path d="M68.35 20.88A40 40 0 0 1 70.80 21.49" stroke="#7E43F3"/><path d="M70.39 21.37A40 40 0 0 1 72.81 22.11" stroke="#7E43F3"/><path d="M72.41 21.97A40 40 0 0 1 74.78 22.83" stroke="#7F44F3"/><path d="M74.39 22.68A40 40 0 0 1 76.71 23.66" stroke="#7F45F3"/><path d="M76.33 23.49A40 40 0 0 1 78.60 24.59" stroke="#8046F3"/><path d="M78.23 24.39A40 40 0 0 1 80.44 25.61" stroke="#8146F3"/><path d="M80.07 25.40A40 40 0 0 1 82.21 26.74" stroke="#8147F3"/><path d="M81.86 26.50A40 40 0 0 1 83.93 27.95" stroke="#8248F4"/><path d="M83.59 27.70A40 40 0 0 1 85.58 29.25" stroke="#8249F4"/><path d="M85.26 28.98A40 40 0 0 1 87.16 30.64" stroke="#834AF4"/><path d="M86.85 30.35A40 40 0 0 1 88.67 32.11" stroke="#834AF4"/><path d="M88.37 31.81A40 40 0 0 1 90.09 33.65" stroke="#844BF4"/><path d="M89.82 33.34A40 40 0 0 1 91.44 35.27" stroke="#854CF4"/><path d="M91.18 34.94A40 40 0 0 1 92.69 36.95" stroke="#854DF4"/><path d="M92.45 36.61A40 40 0 0 1 93.86 38.70" stroke="#864EF4"/><path d="M93.64 38.35A40 40 0 0 1 94.93 40.51" stroke="#864EF5"/><path d="M94.73 40.15A40 40 0 0 1 95.91 42.38" stroke="#874FF5"/><path d="M95.72 42.00A40 40 0 0 1 96.78 44.29" stroke="#8850F5"/><path d="M96.62 43.90A40 40 0 0 1 97.56 46.24" stroke="#8851F5"/><path d="M97.41 45.85A40 40 0 0 1 98.23 48.23" stroke="#8951F5"/><path d="M98.11 47.83A40 40 0 0 1 98.80 50.26" stroke="#8952F5"/><path d="M98.69 49.85A40 40 0 0 1 99.25 52.31" stroke="#8A53F5"/><path d="M99.17 51.90A40 40 0 0 1 99.60 54.39" stroke="#8A54F6"/><path d="M99.54 53.97A40 40 0 0 1 99.84 56.47" stroke="#8B55F6"/><path d="M99.81 56.06A40 40 0 0 1 99.97 58.57" stroke="#8C55F6"/><path d="M99.96 58.15A40 40 0 0 1 99.99 60.68" stroke="#8C56F6"/><path d="M100.00 60.26A40 40 0 0 1 99.90 62.78" stroke="#8D57F6"/><path d="M99.93 62.36A40 40 0 0 1 99.70 64.87" stroke="#8D58F6"/><path d="M99.75 64.45A40 40 0 0 1 99.39 66.95" stroke="#8E59F6"/><path d="M99.46 66.54A40 40 0 0 1 98.97 69.01" stroke="#8E59F6"/><path d="M99.06 68.60A40 40 0 0 1 98.44 71.04" stroke="#8F5AF7"/><path d="M98.56 70.64A40 40 0 0 1 97.81 73.05" stroke="#905BF7"/><path d="M97.95 72.65A40 40 0 0 1 97.07 75.02" stroke="#905CF7"/><path d="M97.23 74.63A40 40 0 0 1 96.23 76.95" stroke="#915CF7"/><path d="M96.41 76.57A40 40 0 0 1 95.29 78.83" stroke="#915DF7"/><path d="M95.49 78.46A40 40 0 0 1 94.25 80.66" stroke="#925EF7"/><path d="M94.47 80.30A40 40 0 0 1 93.12 82.43" stroke="#935FF7"/><path d="M93.35 82.08A40 40 0 0 1 91.90 84.14" stroke="#9360F8"/><path d="M92.15 83.80A40 40 0 0 1 90.58 85.78" stroke="#9460F8"/><path d="M90.85 85.46A40 40 0 0 1 89.19 87.35" stroke="#9461F8"/><path d="M89.47 87.04A40 40 0 0 1 87.71 88.85" stroke="#9562F8"/><path d="M88.01 88.55A40 40 0 0 1 86.16 90.26" stroke="#9563F8"/><path d="M86.47 89.99A40 40 0 0 1 84.53 91.60" stroke="#9664F8"/><path d="M84.86 91.34A40 40 0 0 1 82.84 92.84" stroke="#9764F8"/><path d="M83.18 92.60A40 40 0 0 1 81.08 94.00" stroke="#9765F8"/><path d="M81.43 93.77A40 40 0 0 1 79.26 95.06" stroke="#9866F9"/><path d="M79.63 94.85A40 40 0 0 1 77.39 96.02" stroke="#9867F9"/><path d="M77.77 95.84A40 40 0 0 1 75.48 96.88" stroke="#9967F9"/><path d="M75.86 96.72A40 40 0 0 1 73.52 97.65" stroke="#9A68F9"/><path d="M73.91 97.50A40 40 0 0 1 71.52 98.31" stroke="#9A69F9"/><path d="M71.92 98.18A40 40 0 0 1 69.49 98.86" stroke="#9B6AF9"/><path d="M69.90 98.76A40 40 0 0 1 67.44 99.30" stroke="#9B6BF9"/><path d="M67.85 99.22A40 40 0 0 1 65.36 99.64" stroke="#9C6BF9"/><path d="M65.78 99.58A40 40 0 0 1 63.27 99.87" stroke="#9C6CFA"/><path d="M63.69 99.83A40 40 0 0 1 61.17 99.98" stroke="#9D6DFA"/><path d="M61.59 99.97A40 40 0 0 1 59.07 99.99" stroke="#9E6EFA"/><path d="M59.49 100.00A40 40 0 0 1 56.97 99.88" stroke="#9E6FFA"/><path d="M57.39 99.91A40 40 0 0 1 54.88 99.67" stroke="#9F6FFA"/><path d="M55.29 99.72A40 40 0 0 1 52.80 99.35" stroke="#9F70FA"/><path d="M53.21 99.42A40 40 0 0 1 50.74 98.91" stroke="#A071FA"/><path d="M51.15 99.01A40 40 0 0 1 48.71 98.37" stroke="#A172FB"/><path d="M49.11 98.49A40 40 0 0 1 46.71 97.73" stroke="#A172FB"/><path d="M47.10 97.86A40 40 0 0 1 44.74 96.98" stroke="#A273FB"/><path d="M45.13 97.13A40 40 0 0 1 42.82 96.12" stroke="#A274FB"/><path d="M43.20 96.30A40 40 0 0 1 40.95 95.17" stroke="#A375FB"/><path d="M41.32 95.37A40 40 0 0 1 39.13 94.12" stroke="#A376FB"/><path d="M39.48 94.34A40 40 0 0 1 37.36 92.98" stroke="#A476FB"/><path d="M37.71 93.21A40 40 0 0 1 35.66 91.74" stroke="#A577FB"/><path d="M35.99 92.00A40 40 0 0 1 34.03 90.42" stroke="#A578FC"/><path d="M34.35 90.69A40 40 0 0 1 32.46 89.01" stroke="#A679FC"/><path d="M32.77 89.30A40 40 0 0 1 30.98 87.52" stroke="#A67AFC"/><path d="M31.27 87.83A40 40 0 0 1 29.57 85.96" stroke="#A77AFC"/><path d="M29.84 86.28A40 40 0 0 1 28.25 84.33" stroke="#A77BFC"/><path d="M28.50 84.66A40 40 0 0 1 27.01 82.62" stroke="#A87CFC"/><path d="M27.25 82.97A40 40 0 0 1 25.87 80.86" stroke="#A97DFC"/><path d="M26.09 81.22A40 40 0 0 1 24.82 79.04" stroke="#A97DFD"/><path d="M25.02 79.40A40 40 0 0 1 23.87 77.16" stroke="#AA7EFD"/><path d="M24.05 77.54A40 40 0 0 1 23.02 75.24" stroke="#AA7FFD"/><path d="M23.18 75.63A40 40 0 0 1 22.27 73.28" stroke="#AB80FD"/><path d="M22.41 73.67A40 40 0 0 1 21.62 71.27" stroke="#AC81FD"/><path d="M21.74 71.68A40 40 0 0 1 21.08 69.24" stroke="#AC81FD"/><path d="M21.18 69.65A40 40 0 0 1 20.65 67.18" stroke="#AD82FD"/><path d="M20.73 67.60A40 40 0 0 1 20.33 65.11" stroke="#AD83FD"/><path d="M20.38 65.52A40 40 0 0 1 20.11 63.01" stroke="#AE84FE"/><path d="M20.15 63.43A40 40 0 0 1 20.01 60.91" stroke="#AE85FE"/><path d="M20.02 61.33A40 40 0 0 1 20.02 58.81" stroke="#AF85FE"/><path d="M20.01 59.23A40 40 0 0 1 20.14 56.71" stroke="#B086FE"/><path d="M20.10 57.13A40 40 0 0 1 20.36 54.62" stroke="#B087FE"/><path d="M20.31 55.04A40 40 0 0 1 20.70 52.55" stroke="#B188FE"/><path d="M20.62 52.96A40 40 0 0 1 21.15 50.49" stroke="#B188FE"/><path d="M21.05 50.90A40 40 0 0 1 21.70 48.46" stroke="#B289FF"/><path d="M21.58 48.86A40 40 0 0 1 22.36 46.47" stroke="#B38AFF"/><path d="M22.22 46.86A40 40 0 0 1 23.12 44.51" stroke="#B38BFF"/><path d="M22.96 44.89A40 40 0 0 1 23.81 42.97" stroke="#B48CFF"/></g><circle cx="60.00" cy="20.00" r="4.0" fill="#7B3FF2"/><circle cx="23.81" cy="42.97" r="4.0" fill="#B48CFF"/></g><text x="60.0" y="67.8" text-anchor="middle" class="ring-num" font-size="26">82</text></svg></div></div></div></div><p class="step">Step 3</p><h3>Review</h3><p>See a
-    time-lapse of up to 30 seconds, your Focus Score, a timeline of your focus across the session and one suggestion
-    for next time.</p></li>
+<section id="how" style="--hm: 1" aria-labelledby="how-h"><div class="wrap">
+  <div class="head" data-reveal><h2 id="how-h">A Kairos session in three steps</h2>
+  <p class="lead">Kairos records and analyzes in the background, then shows how the session went.</p></div>
+  <ol class="steps grid" data-reveal>
+    <li class="card"><div class="shot" data-ui><div class="phone"><div class="screen mesh"><span class="start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z" fill="#fff"/></svg></span></div></div></div><p class="label">Step 1</p><h3>Prop up your iPhone</h3>
+    <p>Stand it sideways where it can see you, at a laptop or over paper.</p></li>
+    <li class="card"><div class="shot" data-ui><div class="phone"><div class="screen dark"><i class="rec"></i></div></div></div><p class="label">Step 2</p><h3>Study with the screen dark</h3>
+    <p>The screen turns black while it records. You choose when breaks start.</p></li>
+    <li class="card"><div class="shot" data-ui><div class="phone"><div class="screen mesh results"><div class="vid"><svg class="clip" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="clipbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#231a3d"/><stop offset="1" stop-color="#0e0a1a"/></linearGradient></defs><rect width="160" height="90" fill="url(#clipbg)"/><circle cx="80" cy="38" r="13" fill="rgba(255,255,255,.16)"/><path d="M52 78c0-15 12.5-24 28-24s28 9 28 24z" fill="rgba(255,255,255,.12)"/><rect y="72" width="160" height="18" fill="#2b2148"/><rect x="114" y="66" width="28" height="6" rx="1.5" fill="rgba(255,255,255,.2)"/></svg><div class="focusbar mini" aria-hidden="true"><i style="flex:3;background:#4A2A86"></i><i style="flex:44;background:var(--violet)"></i><i style="flex:2;background:#4A2A86"></i><i style="flex:30;background:var(--violet)"></i><i style="flex:10;background:transparent"></i><i style="flex:38;background:var(--violet)"></i><i style="flex:3;background:#4A2A86"></i></div></div><div class="mini-card"><svg class="mini-ring" viewBox="0 0 120 120" aria-hidden="true"><defs><filter id="mini-blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4.4"/></filter></defs><circle cx="60.0" cy="60.0" r="40" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="8"/><g><g filter="url(#mini-blur)" opacity=".6"><g fill="none" stroke-width="8"><path d="M60.00 20.00A40 40 0 0 1 62.52 20.08" stroke="#7B3FF2"/><path d="M62.10 20.06A40 40 0 0 1 64.61 20.27" stroke="#7C40F2"/><path d="M64.20 20.22A40 40 0 0 1 66.70 20.56" stroke="#7C41F2"/><path d="M66.28 20.50A40 40 0 0 1 68.76 20.97" stroke="#7D42F2"/><path d="M68.35 20.88A40 40 0 0 1 70.80 21.49" stroke="#7E43F3"/><path d="M70.39 21.37A40 40 0 0 1 72.81 22.11" stroke="#7E43F3"/><path d="M72.41 21.97A40 40 0 0 1 74.78 22.83" stroke="#7F44F3"/><path d="M74.39 22.68A40 40 0 0 1 76.71 23.66" stroke="#7F45F3"/><path d="M76.33 23.49A40 40 0 0 1 78.60 24.59" stroke="#8046F3"/><path d="M78.23 24.39A40 40 0 0 1 80.44 25.61" stroke="#8146F3"/><path d="M80.07 25.40A40 40 0 0 1 82.21 26.74" stroke="#8147F3"/><path d="M81.86 26.50A40 40 0 0 1 83.93 27.95" stroke="#8248F4"/><path d="M83.59 27.70A40 40 0 0 1 85.58 29.25" stroke="#8249F4"/><path d="M85.26 28.98A40 40 0 0 1 87.16 30.64" stroke="#834AF4"/><path d="M86.85 30.35A40 40 0 0 1 88.67 32.11" stroke="#834AF4"/><path d="M88.37 31.81A40 40 0 0 1 90.09 33.65" stroke="#844BF4"/><path d="M89.82 33.34A40 40 0 0 1 91.44 35.27" stroke="#854CF4"/><path d="M91.18 34.94A40 40 0 0 1 92.69 36.95" stroke="#854DF4"/><path d="M92.45 36.61A40 40 0 0 1 93.86 38.70" stroke="#864EF4"/><path d="M93.64 38.35A40 40 0 0 1 94.93 40.51" stroke="#864EF5"/><path d="M94.73 40.15A40 40 0 0 1 95.91 42.38" stroke="#874FF5"/><path d="M95.72 42.00A40 40 0 0 1 96.78 44.29" stroke="#8850F5"/><path d="M96.62 43.90A40 40 0 0 1 97.56 46.24" stroke="#8851F5"/><path d="M97.41 45.85A40 40 0 0 1 98.23 48.23" stroke="#8951F5"/><path d="M98.11 47.83A40 40 0 0 1 98.80 50.26" stroke="#8952F5"/><path d="M98.69 49.85A40 40 0 0 1 99.25 52.31" stroke="#8A53F5"/><path d="M99.17 51.90A40 40 0 0 1 99.60 54.39" stroke="#8A54F6"/><path d="M99.54 53.97A40 40 0 0 1 99.84 56.47" stroke="#8B55F6"/><path d="M99.81 56.06A40 40 0 0 1 99.97 58.57" stroke="#8C55F6"/><path d="M99.96 58.15A40 40 0 0 1 99.99 60.68" stroke="#8C56F6"/><path d="M100.00 60.26A40 40 0 0 1 99.90 62.78" stroke="#8D57F6"/><path d="M99.93 62.36A40 40 0 0 1 99.70 64.87" stroke="#8D58F6"/><path d="M99.75 64.45A40 40 0 0 1 99.39 66.95" stroke="#8E59F6"/><path d="M99.46 66.54A40 40 0 0 1 98.97 69.01" stroke="#8E59F6"/><path d="M99.06 68.60A40 40 0 0 1 98.44 71.04" stroke="#8F5AF7"/><path d="M98.56 70.64A40 40 0 0 1 97.81 73.05" stroke="#905BF7"/><path d="M97.95 72.65A40 40 0 0 1 97.07 75.02" stroke="#905CF7"/><path d="M97.23 74.63A40 40 0 0 1 96.23 76.95" stroke="#915CF7"/><path d="M96.41 76.57A40 40 0 0 1 95.29 78.83" stroke="#915DF7"/><path d="M95.49 78.46A40 40 0 0 1 94.25 80.66" stroke="#925EF7"/><path d="M94.47 80.30A40 40 0 0 1 93.12 82.43" stroke="#935FF7"/><path d="M93.35 82.08A40 40 0 0 1 91.90 84.14" stroke="#9360F8"/><path d="M92.15 83.80A40 40 0 0 1 90.58 85.78" stroke="#9460F8"/><path d="M90.85 85.46A40 40 0 0 1 89.19 87.35" stroke="#9461F8"/><path d="M89.47 87.04A40 40 0 0 1 87.71 88.85" stroke="#9562F8"/><path d="M88.01 88.55A40 40 0 0 1 86.16 90.26" stroke="#9563F8"/><path d="M86.47 89.99A40 40 0 0 1 84.53 91.60" stroke="#9664F8"/><path d="M84.86 91.34A40 40 0 0 1 82.84 92.84" stroke="#9764F8"/><path d="M83.18 92.60A40 40 0 0 1 81.08 94.00" stroke="#9765F8"/><path d="M81.43 93.77A40 40 0 0 1 79.26 95.06" stroke="#9866F9"/><path d="M79.63 94.85A40 40 0 0 1 77.39 96.02" stroke="#9867F9"/><path d="M77.77 95.84A40 40 0 0 1 75.48 96.88" stroke="#9967F9"/><path d="M75.86 96.72A40 40 0 0 1 73.52 97.65" stroke="#9A68F9"/><path d="M73.91 97.50A40 40 0 0 1 71.52 98.31" stroke="#9A69F9"/><path d="M71.92 98.18A40 40 0 0 1 69.49 98.86" stroke="#9B6AF9"/><path d="M69.90 98.76A40 40 0 0 1 67.44 99.30" stroke="#9B6BF9"/><path d="M67.85 99.22A40 40 0 0 1 65.36 99.64" stroke="#9C6BF9"/><path d="M65.78 99.58A40 40 0 0 1 63.27 99.87" stroke="#9C6CFA"/><path d="M63.69 99.83A40 40 0 0 1 61.17 99.98" stroke="#9D6DFA"/><path d="M61.59 99.97A40 40 0 0 1 59.07 99.99" stroke="#9E6EFA"/><path d="M59.49 100.00A40 40 0 0 1 56.97 99.88" stroke="#9E6FFA"/><path d="M57.39 99.91A40 40 0 0 1 54.88 99.67" stroke="#9F6FFA"/><path d="M55.29 99.72A40 40 0 0 1 52.80 99.35" stroke="#9F70FA"/><path d="M53.21 99.42A40 40 0 0 1 50.74 98.91" stroke="#A071FA"/><path d="M51.15 99.01A40 40 0 0 1 48.71 98.37" stroke="#A172FB"/><path d="M49.11 98.49A40 40 0 0 1 46.71 97.73" stroke="#A172FB"/><path d="M47.10 97.86A40 40 0 0 1 44.74 96.98" stroke="#A273FB"/><path d="M45.13 97.13A40 40 0 0 1 42.82 96.12" stroke="#A274FB"/><path d="M43.20 96.30A40 40 0 0 1 40.95 95.17" stroke="#A375FB"/><path d="M41.32 95.37A40 40 0 0 1 39.13 94.12" stroke="#A376FB"/><path d="M39.48 94.34A40 40 0 0 1 37.36 92.98" stroke="#A476FB"/><path d="M37.71 93.21A40 40 0 0 1 35.66 91.74" stroke="#A577FB"/><path d="M35.99 92.00A40 40 0 0 1 34.03 90.42" stroke="#A578FC"/><path d="M34.35 90.69A40 40 0 0 1 32.46 89.01" stroke="#A679FC"/><path d="M32.77 89.30A40 40 0 0 1 30.98 87.52" stroke="#A67AFC"/><path d="M31.27 87.83A40 40 0 0 1 29.57 85.96" stroke="#A77AFC"/><path d="M29.84 86.28A40 40 0 0 1 28.25 84.33" stroke="#A77BFC"/><path d="M28.50 84.66A40 40 0 0 1 27.01 82.62" stroke="#A87CFC"/><path d="M27.25 82.97A40 40 0 0 1 25.87 80.86" stroke="#A97DFC"/><path d="M26.09 81.22A40 40 0 0 1 24.82 79.04" stroke="#A97DFD"/><path d="M25.02 79.40A40 40 0 0 1 23.87 77.16" stroke="#AA7EFD"/><path d="M24.05 77.54A40 40 0 0 1 23.02 75.24" stroke="#AA7FFD"/><path d="M23.18 75.63A40 40 0 0 1 22.27 73.28" stroke="#AB80FD"/><path d="M22.41 73.67A40 40 0 0 1 21.62 71.27" stroke="#AC81FD"/><path d="M21.74 71.68A40 40 0 0 1 21.08 69.24" stroke="#AC81FD"/><path d="M21.18 69.65A40 40 0 0 1 20.65 67.18" stroke="#AD82FD"/><path d="M20.73 67.60A40 40 0 0 1 20.33 65.11" stroke="#AD83FD"/><path d="M20.38 65.52A40 40 0 0 1 20.11 63.01" stroke="#AE84FE"/><path d="M20.15 63.43A40 40 0 0 1 20.01 60.91" stroke="#AE85FE"/><path d="M20.02 61.33A40 40 0 0 1 20.02 58.81" stroke="#AF85FE"/><path d="M20.01 59.23A40 40 0 0 1 20.14 56.71" stroke="#B086FE"/><path d="M20.10 57.13A40 40 0 0 1 20.36 54.62" stroke="#B087FE"/><path d="M20.31 55.04A40 40 0 0 1 20.70 52.55" stroke="#B188FE"/><path d="M20.62 52.96A40 40 0 0 1 21.15 50.49" stroke="#B188FE"/><path d="M21.05 50.90A40 40 0 0 1 21.70 48.46" stroke="#B289FF"/><path d="M21.58 48.86A40 40 0 0 1 22.36 46.47" stroke="#B38AFF"/><path d="M22.22 46.86A40 40 0 0 1 23.12 44.51" stroke="#B38BFF"/><path d="M22.96 44.89A40 40 0 0 1 23.81 42.97" stroke="#B48CFF"/></g><circle cx="60.00" cy="20.00" r="4.0" fill="#7B3FF2"/><circle cx="23.81" cy="42.97" r="4.0" fill="#B48CFF"/></g></g><g><g fill="none" stroke-width="8"><path d="M60.00 20.00A40 40 0 0 1 62.52 20.08" stroke="#7B3FF2"/><path d="M62.10 20.06A40 40 0 0 1 64.61 20.27" stroke="#7C40F2"/><path d="M64.20 20.22A40 40 0 0 1 66.70 20.56" stroke="#7C41F2"/><path d="M66.28 20.50A40 40 0 0 1 68.76 20.97" stroke="#7D42F2"/><path d="M68.35 20.88A40 40 0 0 1 70.80 21.49" stroke="#7E43F3"/><path d="M70.39 21.37A40 40 0 0 1 72.81 22.11" stroke="#7E43F3"/><path d="M72.41 21.97A40 40 0 0 1 74.78 22.83" stroke="#7F44F3"/><path d="M74.39 22.68A40 40 0 0 1 76.71 23.66" stroke="#7F45F3"/><path d="M76.33 23.49A40 40 0 0 1 78.60 24.59" stroke="#8046F3"/><path d="M78.23 24.39A40 40 0 0 1 80.44 25.61" stroke="#8146F3"/><path d="M80.07 25.40A40 40 0 0 1 82.21 26.74" stroke="#8147F3"/><path d="M81.86 26.50A40 40 0 0 1 83.93 27.95" stroke="#8248F4"/><path d="M83.59 27.70A40 40 0 0 1 85.58 29.25" stroke="#8249F4"/><path d="M85.26 28.98A40 40 0 0 1 87.16 30.64" stroke="#834AF4"/><path d="M86.85 30.35A40 40 0 0 1 88.67 32.11" stroke="#834AF4"/><path d="M88.37 31.81A40 40 0 0 1 90.09 33.65" stroke="#844BF4"/><path d="M89.82 33.34A40 40 0 0 1 91.44 35.27" stroke="#854CF4"/><path d="M91.18 34.94A40 40 0 0 1 92.69 36.95" stroke="#854DF4"/><path d="M92.45 36.61A40 40 0 0 1 93.86 38.70" stroke="#864EF4"/><path d="M93.64 38.35A40 40 0 0 1 94.93 40.51" stroke="#864EF5"/><path d="M94.73 40.15A40 40 0 0 1 95.91 42.38" stroke="#874FF5"/><path d="M95.72 42.00A40 40 0 0 1 96.78 44.29" stroke="#8850F5"/><path d="M96.62 43.90A40 40 0 0 1 97.56 46.24" stroke="#8851F5"/><path d="M97.41 45.85A40 40 0 0 1 98.23 48.23" stroke="#8951F5"/><path d="M98.11 47.83A40 40 0 0 1 98.80 50.26" stroke="#8952F5"/><path d="M98.69 49.85A40 40 0 0 1 99.25 52.31" stroke="#8A53F5"/><path d="M99.17 51.90A40 40 0 0 1 99.60 54.39" stroke="#8A54F6"/><path d="M99.54 53.97A40 40 0 0 1 99.84 56.47" stroke="#8B55F6"/><path d="M99.81 56.06A40 40 0 0 1 99.97 58.57" stroke="#8C55F6"/><path d="M99.96 58.15A40 40 0 0 1 99.99 60.68" stroke="#8C56F6"/><path d="M100.00 60.26A40 40 0 0 1 99.90 62.78" stroke="#8D57F6"/><path d="M99.93 62.36A40 40 0 0 1 99.70 64.87" stroke="#8D58F6"/><path d="M99.75 64.45A40 40 0 0 1 99.39 66.95" stroke="#8E59F6"/><path d="M99.46 66.54A40 40 0 0 1 98.97 69.01" stroke="#8E59F6"/><path d="M99.06 68.60A40 40 0 0 1 98.44 71.04" stroke="#8F5AF7"/><path d="M98.56 70.64A40 40 0 0 1 97.81 73.05" stroke="#905BF7"/><path d="M97.95 72.65A40 40 0 0 1 97.07 75.02" stroke="#905CF7"/><path d="M97.23 74.63A40 40 0 0 1 96.23 76.95" stroke="#915CF7"/><path d="M96.41 76.57A40 40 0 0 1 95.29 78.83" stroke="#915DF7"/><path d="M95.49 78.46A40 40 0 0 1 94.25 80.66" stroke="#925EF7"/><path d="M94.47 80.30A40 40 0 0 1 93.12 82.43" stroke="#935FF7"/><path d="M93.35 82.08A40 40 0 0 1 91.90 84.14" stroke="#9360F8"/><path d="M92.15 83.80A40 40 0 0 1 90.58 85.78" stroke="#9460F8"/><path d="M90.85 85.46A40 40 0 0 1 89.19 87.35" stroke="#9461F8"/><path d="M89.47 87.04A40 40 0 0 1 87.71 88.85" stroke="#9562F8"/><path d="M88.01 88.55A40 40 0 0 1 86.16 90.26" stroke="#9563F8"/><path d="M86.47 89.99A40 40 0 0 1 84.53 91.60" stroke="#9664F8"/><path d="M84.86 91.34A40 40 0 0 1 82.84 92.84" stroke="#9764F8"/><path d="M83.18 92.60A40 40 0 0 1 81.08 94.00" stroke="#9765F8"/><path d="M81.43 93.77A40 40 0 0 1 79.26 95.06" stroke="#9866F9"/><path d="M79.63 94.85A40 40 0 0 1 77.39 96.02" stroke="#9867F9"/><path d="M77.77 95.84A40 40 0 0 1 75.48 96.88" stroke="#9967F9"/><path d="M75.86 96.72A40 40 0 0 1 73.52 97.65" stroke="#9A68F9"/><path d="M73.91 97.50A40 40 0 0 1 71.52 98.31" stroke="#9A69F9"/><path d="M71.92 98.18A40 40 0 0 1 69.49 98.86" stroke="#9B6AF9"/><path d="M69.90 98.76A40 40 0 0 1 67.44 99.30" stroke="#9B6BF9"/><path d="M67.85 99.22A40 40 0 0 1 65.36 99.64" stroke="#9C6BF9"/><path d="M65.78 99.58A40 40 0 0 1 63.27 99.87" stroke="#9C6CFA"/><path d="M63.69 99.83A40 40 0 0 1 61.17 99.98" stroke="#9D6DFA"/><path d="M61.59 99.97A40 40 0 0 1 59.07 99.99" stroke="#9E6EFA"/><path d="M59.49 100.00A40 40 0 0 1 56.97 99.88" stroke="#9E6FFA"/><path d="M57.39 99.91A40 40 0 0 1 54.88 99.67" stroke="#9F6FFA"/><path d="M55.29 99.72A40 40 0 0 1 52.80 99.35" stroke="#9F70FA"/><path d="M53.21 99.42A40 40 0 0 1 50.74 98.91" stroke="#A071FA"/><path d="M51.15 99.01A40 40 0 0 1 48.71 98.37" stroke="#A172FB"/><path d="M49.11 98.49A40 40 0 0 1 46.71 97.73" stroke="#A172FB"/><path d="M47.10 97.86A40 40 0 0 1 44.74 96.98" stroke="#A273FB"/><path d="M45.13 97.13A40 40 0 0 1 42.82 96.12" stroke="#A274FB"/><path d="M43.20 96.30A40 40 0 0 1 40.95 95.17" stroke="#A375FB"/><path d="M41.32 95.37A40 40 0 0 1 39.13 94.12" stroke="#A376FB"/><path d="M39.48 94.34A40 40 0 0 1 37.36 92.98" stroke="#A476FB"/><path d="M37.71 93.21A40 40 0 0 1 35.66 91.74" stroke="#A577FB"/><path d="M35.99 92.00A40 40 0 0 1 34.03 90.42" stroke="#A578FC"/><path d="M34.35 90.69A40 40 0 0 1 32.46 89.01" stroke="#A679FC"/><path d="M32.77 89.30A40 40 0 0 1 30.98 87.52" stroke="#A67AFC"/><path d="M31.27 87.83A40 40 0 0 1 29.57 85.96" stroke="#A77AFC"/><path d="M29.84 86.28A40 40 0 0 1 28.25 84.33" stroke="#A77BFC"/><path d="M28.50 84.66A40 40 0 0 1 27.01 82.62" stroke="#A87CFC"/><path d="M27.25 82.97A40 40 0 0 1 25.87 80.86" stroke="#A97DFC"/><path d="M26.09 81.22A40 40 0 0 1 24.82 79.04" stroke="#A97DFD"/><path d="M25.02 79.40A40 40 0 0 1 23.87 77.16" stroke="#AA7EFD"/><path d="M24.05 77.54A40 40 0 0 1 23.02 75.24" stroke="#AA7FFD"/><path d="M23.18 75.63A40 40 0 0 1 22.27 73.28" stroke="#AB80FD"/><path d="M22.41 73.67A40 40 0 0 1 21.62 71.27" stroke="#AC81FD"/><path d="M21.74 71.68A40 40 0 0 1 21.08 69.24" stroke="#AC81FD"/><path d="M21.18 69.65A40 40 0 0 1 20.65 67.18" stroke="#AD82FD"/><path d="M20.73 67.60A40 40 0 0 1 20.33 65.11" stroke="#AD83FD"/><path d="M20.38 65.52A40 40 0 0 1 20.11 63.01" stroke="#AE84FE"/><path d="M20.15 63.43A40 40 0 0 1 20.01 60.91" stroke="#AE85FE"/><path d="M20.02 61.33A40 40 0 0 1 20.02 58.81" stroke="#AF85FE"/><path d="M20.01 59.23A40 40 0 0 1 20.14 56.71" stroke="#B086FE"/><path d="M20.10 57.13A40 40 0 0 1 20.36 54.62" stroke="#B087FE"/><path d="M20.31 55.04A40 40 0 0 1 20.70 52.55" stroke="#B188FE"/><path d="M20.62 52.96A40 40 0 0 1 21.15 50.49" stroke="#B188FE"/><path d="M21.05 50.90A40 40 0 0 1 21.70 48.46" stroke="#B289FF"/><path d="M21.58 48.86A40 40 0 0 1 22.36 46.47" stroke="#B38AFF"/><path d="M22.22 46.86A40 40 0 0 1 23.12 44.51" stroke="#B38BFF"/><path d="M22.96 44.89A40 40 0 0 1 23.81 42.97" stroke="#B48CFF"/></g><circle cx="60.00" cy="20.00" r="4.0" fill="#7B3FF2"/><circle cx="23.81" cy="42.97" r="4.0" fill="#B48CFF"/></g><text x="60.0" y="68.5" text-anchor="middle" class="ring-num" font-size="24">82</text></svg></div></div></div></div><p class="label">Step 3</p><h3>Review your session</h3>
+    <p>A time-lapse of up to 30 seconds, your Focus Score and one tip.</p></li>
   </ol>
-</section>
+</div></section>
 
-<section>
-  <p class="eyebrow">Focus Score</p>
-  <h2>A score built<br>to be fair.</h2>
-  <p class="lead">The Focus Score is calculated on your iPhone from where your attention goes during the session.
-  The same session always earns the same score.</p>
-  <ul class="grid">
-    <li class="glass clear tile"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M12 1.8v3M12 19.2v3M1.8 12h3M19.2 12h3"/></svg></span><h3>Calibrated to you</h3><p>Kairos learns your normal position,
-    whether you write by hand or work on a laptop, and recognizes the places you regularly look, like a textbook beside
-    you.</p></li>
-    <li class="glass clear tile"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><g opacity=".45"><circle cx="16.6" cy="7.4" r="2.6"/><path d="M15 12.3a6 6 0 0 1 1.6-.2c2.8 0 5.2 1.9 5.2 4.9"/></g><circle cx="9" cy="8.6" r="3.3"/><path d="M2.6 20c0-3.6 2.9-6 6.4-6s6.4 2.4 6.4 6"/></svg></span><h3>Fair in shared spaces</h3><p>People walking past or studying
-    behind you have no effect on your score. Only your own focus counts.</p></li>
-    <li class="glass clear tile"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8" opacity=".3"/><path d="M12 4A8 8 0 1 1 4 12"/></svg></span><h3>Hard to max out</h3><p>A score above 95 takes an hour or more of
-    sustained focus. Each session also earns Focus Points, and History tracks your streaks and personal bests.</p></li>
-    <li class="glass clear tile"><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 9.5h11v4.2a5.3 5.3 0 0 1-5.3 5.3h-.4a5.3 5.3 0 0 1-5.3-5.3z"/><path d="M15.5 11h1.3a2.6 2.6 0 0 1 0 5.2h-1.6"/><path d="M8.3 3.2c-.8.9.8 1.8 0 3M11.8 3.2c-.8.9.8 1.8 0 3"/></svg></span><h3>Breaks without penalty</h3><p>Choose a Pomodoro rhythm or study
-    straight through. Planned breaks of up to 20% of the session do not lower your score.</p></li>
-  </ul>
-</section>
+<section id="score" style="--hm: 2" aria-labelledby="score-h"><div class="wrap grid split g2m">
+  <div class="split__text" data-reveal>
+    <h2 id="score-h">A Focus Score built to be fair</h2>
+    <p class="lead" style="margin-top:var(--s-4)">Calculated on your iPhone from where your attention goes. The same
+    session always earns the same score.</p>
+    <dl class="facts">
+      <div><dt>Calibrated to you</dt><dd>Kairos learns your position and where you look, like a textbook beside you.</dd></div>
+      <div><dt>Fair in shared spaces</dt><dd>People walking past or studying behind you don’t change it.</dd></div>
+      <div><dt>Hard to max out</dt><dd>Above 95 takes an hour or more of steady focus.</dd></div>
+      <div><dt>Breaks without penalty</dt><dd>Planned breaks up to 20% of a session are free.</dd></div>
+    </dl>
+  </div>
+  <div class="split__art" data-reveal>
+  <div class="card timeline" data-ui role="img" aria-label="The example session's time-lapse, drawn as an illustration, and its timeline: 1 hour 52 minutes focused, 8 minutes distracted or away, one 10-minute break, too dark or unclear time not scored, 93% of studied time on task">
+    <div class="score__head"><p class="score__title">Organic Chemistry</p><span class="label">2h studied</span></div>
+    <div class="result phone-only"><svg class="result-ring" viewBox="0 0 137 137" aria-hidden="true"><defs><filter id="timeline-blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5.0"/></filter></defs><circle cx="68.5" cy="68.5" r="48" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="9"/><g><g filter="url(#timeline-blur)" opacity=".6"><g fill="none" stroke-width="9"><path d="M68.50 20.50A48 48 0 0 1 71.52 20.60" stroke="#7B3FF2"/><path d="M71.02 20.57A48 48 0 0 1 74.04 20.82" stroke="#7C40F2"/><path d="M73.54 20.77A48 48 0 0 1 76.54 21.18" stroke="#7C41F2"/><path d="M76.04 21.10A48 48 0 0 1 79.01 21.66" stroke="#7D42F2"/><path d="M78.52 21.56A48 48 0 0 1 81.46 22.28" stroke="#7E43F3"/><path d="M80.97 22.15A48 48 0 0 1 83.87 23.03" stroke="#7E43F3"/><path d="M83.39 22.87A48 48 0 0 1 86.24 23.90" stroke="#7F44F3"/><path d="M85.77 23.71A48 48 0 0 1 88.56 24.89" stroke="#7F45F3"/><path d="M88.10 24.68A48 48 0 0 1 90.82 26.01" stroke="#8046F3"/><path d="M90.37 25.77A48 48 0 0 1 93.02 27.24" stroke="#8146F3"/><path d="M92.59 26.98A48 48 0 0 1 95.16 28.58" stroke="#8147F3"/><path d="M94.74 28.31A48 48 0 0 1 97.22 30.04" stroke="#8248F4"/><path d="M96.81 29.74A48 48 0 0 1 99.20 31.60" stroke="#8249F4"/><path d="M98.81 31.28A48 48 0 0 1 101.10 33.26" stroke="#834AF4"/><path d="M100.72 32.93A48 48 0 0 1 102.90 35.03" stroke="#834AF4"/><path d="M102.55 34.67A48 48 0 0 1 104.61 36.88" stroke="#844BF4"/><path d="M104.28 36.50A48 48 0 0 1 106.23 38.82" stroke="#854CF4"/><path d="M105.91 38.43A48 48 0 0 1 107.73 40.85" stroke="#854DF4"/><path d="M107.44 40.44A48 48 0 0 1 109.13 42.95" stroke="#864EF4"/><path d="M108.86 42.52A48 48 0 0 1 110.42 45.12" stroke="#864EF5"/><path d="M110.17 44.68A48 48 0 0 1 111.59 47.35" stroke="#874FF5"/><path d="M111.37 46.90A48 48 0 0 1 112.64 49.64" stroke="#8850F5"/><path d="M112.44 49.18A48 48 0 0 1 113.57 51.99" stroke="#8851F5"/><path d="M113.40 51.52A48 48 0 0 1 114.38 54.38" stroke="#8951F5"/><path d="M114.23 53.90A48 48 0 0 1 115.06 56.81" stroke="#8952F5"/><path d="M114.93 56.32A48 48 0 0 1 115.61 59.27" stroke="#8A53F5"/><path d="M115.51 58.78A48 48 0 0 1 116.02 61.76" stroke="#8A54F6"/><path d="M115.95 61.26A48 48 0 0 1 116.31 64.27" stroke="#8B55F6"/><path d="M116.27 63.77A48 48 0 0 1 116.47 66.79" stroke="#8C55F6"/><path d="M116.45 66.29A48 48 0 0 1 116.49 69.31" stroke="#8C56F6"/><path d="M116.50 68.81A48 48 0 0 1 116.38 71.83" stroke="#8D57F6"/><path d="M116.42 71.33A48 48 0 0 1 116.14 74.34" stroke="#8D58F6"/><path d="M116.20 73.84A48 48 0 0 1 115.77 76.84" stroke="#8E59F6"/><path d="M115.85 76.34A48 48 0 0 1 115.27 79.31" stroke="#8E59F6"/><path d="M115.38 78.82A48 48 0 0 1 114.63 81.75" stroke="#8F5AF7"/><path d="M114.77 81.27A48 48 0 0 1 113.87 84.16" stroke="#905BF7"/><path d="M114.04 83.68A48 48 0 0 1 112.99 86.52" stroke="#905CF7"/><path d="M113.17 86.06A48 48 0 0 1 111.98 88.84" stroke="#915CF7"/><path d="M112.19 88.38A48 48 0 0 1 110.85 91.09" stroke="#915DF7"/><path d="M111.09 90.65A48 48 0 0 1 109.61 93.29" stroke="#925EF7"/><path d="M109.86 92.85A48 48 0 0 1 108.25 95.41" stroke="#935FF7"/><path d="M108.53 94.99A48 48 0 0 1 106.78 97.46" stroke="#9360F8"/><path d="M107.08 97.06A48 48 0 0 1 105.20 99.43" stroke="#9460F8"/><path d="M105.52 99.05A48 48 0 0 1 103.53 101.32" stroke="#9461F8"/><path d="M103.87 100.95A48 48 0 0 1 101.75 103.12" stroke="#9562F8"/><path d="M102.11 102.77A48 48 0 0 1 99.89 104.82" stroke="#9563F8"/><path d="M100.27 104.48A48 48 0 0 1 97.94 106.41" stroke="#9664F8"/><path d="M98.33 106.10A48 48 0 0 1 95.90 107.91" stroke="#9764F8"/><path d="M96.31 107.62A48 48 0 0 1 93.79 109.29" stroke="#9765F8"/><path d="M94.22 109.03A48 48 0 0 1 91.62 110.57" stroke="#9866F9"/><path d="M92.05 110.32A48 48 0 0 1 89.37 111.72" stroke="#9867F9"/><path d="M89.82 111.50A48 48 0 0 1 87.07 112.76" stroke="#9967F9"/><path d="M87.53 112.56A48 48 0 0 1 84.72 113.68" stroke="#9A68F9"/><path d="M85.19 113.50A48 48 0 0 1 82.32 114.47" stroke="#9A69F9"/><path d="M82.81 114.32A48 48 0 0 1 79.89 115.13" stroke="#9B6AF9"/><path d="M80.38 115.01A48 48 0 0 1 77.42 115.66" stroke="#9B6BF9"/><path d="M77.92 115.57A48 48 0 0 1 74.93 116.07" stroke="#9C6BF9"/><path d="M75.43 116.00A48 48 0 0 1 72.42 116.34" stroke="#9C6CFA"/><path d="M72.93 116.30A48 48 0 0 1 69.91 116.48" stroke="#9D6DFA"/><path d="M70.41 116.46A48 48 0 0 1 67.38 116.49" stroke="#9E6EFA"/><path d="M67.88 116.50A48 48 0 0 1 64.86 116.36" stroke="#9E6FFA"/><path d="M65.36 116.40A48 48 0 0 1 62.35 116.10" stroke="#9F6FFA"/><path d="M62.85 116.17A48 48 0 0 1 59.86 115.72" stroke="#9F70FA"/><path d="M60.35 115.80A48 48 0 0 1 57.39 115.20" stroke="#A071FA"/><path d="M57.88 115.31A48 48 0 0 1 54.95 114.55" stroke="#A172FB"/><path d="M55.43 114.69A48 48 0 0 1 52.55 113.77" stroke="#A172FB"/><path d="M53.02 113.94A48 48 0 0 1 50.19 112.87" stroke="#A273FB"/><path d="M50.66 113.06A48 48 0 0 1 47.89 111.85" stroke="#A274FB"/><path d="M48.34 112.06A48 48 0 0 1 45.64 110.71" stroke="#A375FB"/><path d="M46.08 110.94A48 48 0 0 1 43.45 109.45" stroke="#A376FB"/><path d="M43.88 109.71A48 48 0 0 1 41.33 108.07" stroke="#A476FB"/><path d="M41.75 108.35A48 48 0 0 1 39.29 106.59" stroke="#A577FB"/><path d="M39.69 106.89A48 48 0 0 1 37.33 105.00" stroke="#A578FC"/><path d="M37.71 105.33A48 48 0 0 1 35.46 103.31" stroke="#A679FC"/><path d="M35.82 103.66A48 48 0 0 1 33.67 101.53" stroke="#A67AFC"/><path d="M34.02 101.89A48 48 0 0 1 31.98 99.65" stroke="#A77AFC"/><path d="M32.31 100.03A48 48 0 0 1 30.40 97.69" stroke="#A77BFC"/><path d="M30.70 98.09A48 48 0 0 1 28.92 95.65" stroke="#A87CFC"/><path d="M29.20 96.06A48 48 0 0 1 27.54 93.53" stroke="#A97DFC"/><path d="M27.81 93.96A48 48 0 0 1 26.29 91.35" stroke="#A97DFD"/><path d="M26.53 91.79A48 48 0 0 1 25.14 89.10" stroke="#AA7EFD"/><path d="M25.36 89.55A48 48 0 0 1 24.12 86.79" stroke="#AA7FFD"/><path d="M24.31 87.25A48 48 0 0 1 23.22 84.43" stroke="#AB80FD"/><path d="M23.39 84.90A48 48 0 0 1 22.45 82.03" stroke="#AC81FD"/><path d="M22.59 82.51A48 48 0 0 1 21.80 79.59" stroke="#AC81FD"/><path d="M21.92 80.08A48 48 0 0 1 21.28 77.12" stroke="#AD82FD"/><path d="M21.37 77.62A48 48 0 0 1 20.89 74.63" stroke="#AD83FD"/><path d="M20.96 75.13A48 48 0 0 1 20.64 72.12" stroke="#AE84FE"/><path d="M20.68 72.62A48 48 0 0 1 20.51 69.60" stroke="#AE85FE"/><path d="M20.53 70.10A48 48 0 0 1 20.52 67.07" stroke="#AF85FE"/><path d="M20.51 67.58A48 48 0 0 1 20.66 64.56" stroke="#B086FE"/><path d="M20.62 65.06A48 48 0 0 1 20.94 62.05" stroke="#B087FE"/><path d="M20.87 62.55A48 48 0 0 1 21.34 59.56" stroke="#B188FE"/><path d="M21.25 60.05A48 48 0 0 1 21.88 57.09" stroke="#B188FE"/><path d="M21.76 57.58A48 48 0 0 1 22.54 54.66" stroke="#B289FF"/><path d="M22.40 55.14A48 48 0 0 1 23.33 52.26" stroke="#B38AFF"/><path d="M23.16 52.73A48 48 0 0 1 24.25 49.91" stroke="#B38BFF"/><path d="M24.05 50.37A48 48 0 0 1 25.07 48.06" stroke="#B48CFF"/></g><circle cx="68.50" cy="20.50" r="4.5" fill="#7B3FF2"/><circle cx="25.07" cy="48.06" r="4.5" fill="#B48CFF"/></g></g><g><g fill="none" stroke-width="9"><path d="M68.50 20.50A48 48 0 0 1 71.52 20.60" stroke="#7B3FF2"/><path d="M71.02 20.57A48 48 0 0 1 74.04 20.82" stroke="#7C40F2"/><path d="M73.54 20.77A48 48 0 0 1 76.54 21.18" stroke="#7C41F2"/><path d="M76.04 21.10A48 48 0 0 1 79.01 21.66" stroke="#7D42F2"/><path d="M78.52 21.56A48 48 0 0 1 81.46 22.28" stroke="#7E43F3"/><path d="M80.97 22.15A48 48 0 0 1 83.87 23.03" stroke="#7E43F3"/><path d="M83.39 22.87A48 48 0 0 1 86.24 23.90" stroke="#7F44F3"/><path d="M85.77 23.71A48 48 0 0 1 88.56 24.89" stroke="#7F45F3"/><path d="M88.10 24.68A48 48 0 0 1 90.82 26.01" stroke="#8046F3"/><path d="M90.37 25.77A48 48 0 0 1 93.02 27.24" stroke="#8146F3"/><path d="M92.59 26.98A48 48 0 0 1 95.16 28.58" stroke="#8147F3"/><path d="M94.74 28.31A48 48 0 0 1 97.22 30.04" stroke="#8248F4"/><path d="M96.81 29.74A48 48 0 0 1 99.20 31.60" stroke="#8249F4"/><path d="M98.81 31.28A48 48 0 0 1 101.10 33.26" stroke="#834AF4"/><path d="M100.72 32.93A48 48 0 0 1 102.90 35.03" stroke="#834AF4"/><path d="M102.55 34.67A48 48 0 0 1 104.61 36.88" stroke="#844BF4"/><path d="M104.28 36.50A48 48 0 0 1 106.23 38.82" stroke="#854CF4"/><path d="M105.91 38.43A48 48 0 0 1 107.73 40.85" stroke="#854DF4"/><path d="M107.44 40.44A48 48 0 0 1 109.13 42.95" stroke="#864EF4"/><path d="M108.86 42.52A48 48 0 0 1 110.42 45.12" stroke="#864EF5"/><path d="M110.17 44.68A48 48 0 0 1 111.59 47.35" stroke="#874FF5"/><path d="M111.37 46.90A48 48 0 0 1 112.64 49.64" stroke="#8850F5"/><path d="M112.44 49.18A48 48 0 0 1 113.57 51.99" stroke="#8851F5"/><path d="M113.40 51.52A48 48 0 0 1 114.38 54.38" stroke="#8951F5"/><path d="M114.23 53.90A48 48 0 0 1 115.06 56.81" stroke="#8952F5"/><path d="M114.93 56.32A48 48 0 0 1 115.61 59.27" stroke="#8A53F5"/><path d="M115.51 58.78A48 48 0 0 1 116.02 61.76" stroke="#8A54F6"/><path d="M115.95 61.26A48 48 0 0 1 116.31 64.27" stroke="#8B55F6"/><path d="M116.27 63.77A48 48 0 0 1 116.47 66.79" stroke="#8C55F6"/><path d="M116.45 66.29A48 48 0 0 1 116.49 69.31" stroke="#8C56F6"/><path d="M116.50 68.81A48 48 0 0 1 116.38 71.83" stroke="#8D57F6"/><path d="M116.42 71.33A48 48 0 0 1 116.14 74.34" stroke="#8D58F6"/><path d="M116.20 73.84A48 48 0 0 1 115.77 76.84" stroke="#8E59F6"/><path d="M115.85 76.34A48 48 0 0 1 115.27 79.31" stroke="#8E59F6"/><path d="M115.38 78.82A48 48 0 0 1 114.63 81.75" stroke="#8F5AF7"/><path d="M114.77 81.27A48 48 0 0 1 113.87 84.16" stroke="#905BF7"/><path d="M114.04 83.68A48 48 0 0 1 112.99 86.52" stroke="#905CF7"/><path d="M113.17 86.06A48 48 0 0 1 111.98 88.84" stroke="#915CF7"/><path d="M112.19 88.38A48 48 0 0 1 110.85 91.09" stroke="#915DF7"/><path d="M111.09 90.65A48 48 0 0 1 109.61 93.29" stroke="#925EF7"/><path d="M109.86 92.85A48 48 0 0 1 108.25 95.41" stroke="#935FF7"/><path d="M108.53 94.99A48 48 0 0 1 106.78 97.46" stroke="#9360F8"/><path d="M107.08 97.06A48 48 0 0 1 105.20 99.43" stroke="#9460F8"/><path d="M105.52 99.05A48 48 0 0 1 103.53 101.32" stroke="#9461F8"/><path d="M103.87 100.95A48 48 0 0 1 101.75 103.12" stroke="#9562F8"/><path d="M102.11 102.77A48 48 0 0 1 99.89 104.82" stroke="#9563F8"/><path d="M100.27 104.48A48 48 0 0 1 97.94 106.41" stroke="#9664F8"/><path d="M98.33 106.10A48 48 0 0 1 95.90 107.91" stroke="#9764F8"/><path d="M96.31 107.62A48 48 0 0 1 93.79 109.29" stroke="#9765F8"/><path d="M94.22 109.03A48 48 0 0 1 91.62 110.57" stroke="#9866F9"/><path d="M92.05 110.32A48 48 0 0 1 89.37 111.72" stroke="#9867F9"/><path d="M89.82 111.50A48 48 0 0 1 87.07 112.76" stroke="#9967F9"/><path d="M87.53 112.56A48 48 0 0 1 84.72 113.68" stroke="#9A68F9"/><path d="M85.19 113.50A48 48 0 0 1 82.32 114.47" stroke="#9A69F9"/><path d="M82.81 114.32A48 48 0 0 1 79.89 115.13" stroke="#9B6AF9"/><path d="M80.38 115.01A48 48 0 0 1 77.42 115.66" stroke="#9B6BF9"/><path d="M77.92 115.57A48 48 0 0 1 74.93 116.07" stroke="#9C6BF9"/><path d="M75.43 116.00A48 48 0 0 1 72.42 116.34" stroke="#9C6CFA"/><path d="M72.93 116.30A48 48 0 0 1 69.91 116.48" stroke="#9D6DFA"/><path d="M70.41 116.46A48 48 0 0 1 67.38 116.49" stroke="#9E6EFA"/><path d="M67.88 116.50A48 48 0 0 1 64.86 116.36" stroke="#9E6FFA"/><path d="M65.36 116.40A48 48 0 0 1 62.35 116.10" stroke="#9F6FFA"/><path d="M62.85 116.17A48 48 0 0 1 59.86 115.72" stroke="#9F70FA"/><path d="M60.35 115.80A48 48 0 0 1 57.39 115.20" stroke="#A071FA"/><path d="M57.88 115.31A48 48 0 0 1 54.95 114.55" stroke="#A172FB"/><path d="M55.43 114.69A48 48 0 0 1 52.55 113.77" stroke="#A172FB"/><path d="M53.02 113.94A48 48 0 0 1 50.19 112.87" stroke="#A273FB"/><path d="M50.66 113.06A48 48 0 0 1 47.89 111.85" stroke="#A274FB"/><path d="M48.34 112.06A48 48 0 0 1 45.64 110.71" stroke="#A375FB"/><path d="M46.08 110.94A48 48 0 0 1 43.45 109.45" stroke="#A376FB"/><path d="M43.88 109.71A48 48 0 0 1 41.33 108.07" stroke="#A476FB"/><path d="M41.75 108.35A48 48 0 0 1 39.29 106.59" stroke="#A577FB"/><path d="M39.69 106.89A48 48 0 0 1 37.33 105.00" stroke="#A578FC"/><path d="M37.71 105.33A48 48 0 0 1 35.46 103.31" stroke="#A679FC"/><path d="M35.82 103.66A48 48 0 0 1 33.67 101.53" stroke="#A67AFC"/><path d="M34.02 101.89A48 48 0 0 1 31.98 99.65" stroke="#A77AFC"/><path d="M32.31 100.03A48 48 0 0 1 30.40 97.69" stroke="#A77BFC"/><path d="M30.70 98.09A48 48 0 0 1 28.92 95.65" stroke="#A87CFC"/><path d="M29.20 96.06A48 48 0 0 1 27.54 93.53" stroke="#A97DFC"/><path d="M27.81 93.96A48 48 0 0 1 26.29 91.35" stroke="#A97DFD"/><path d="M26.53 91.79A48 48 0 0 1 25.14 89.10" stroke="#AA7EFD"/><path d="M25.36 89.55A48 48 0 0 1 24.12 86.79" stroke="#AA7FFD"/><path d="M24.31 87.25A48 48 0 0 1 23.22 84.43" stroke="#AB80FD"/><path d="M23.39 84.90A48 48 0 0 1 22.45 82.03" stroke="#AC81FD"/><path d="M22.59 82.51A48 48 0 0 1 21.80 79.59" stroke="#AC81FD"/><path d="M21.92 80.08A48 48 0 0 1 21.28 77.12" stroke="#AD82FD"/><path d="M21.37 77.62A48 48 0 0 1 20.89 74.63" stroke="#AD83FD"/><path d="M20.96 75.13A48 48 0 0 1 20.64 72.12" stroke="#AE84FE"/><path d="M20.68 72.62A48 48 0 0 1 20.51 69.60" stroke="#AE85FE"/><path d="M20.53 70.10A48 48 0 0 1 20.52 67.07" stroke="#AF85FE"/><path d="M20.51 67.58A48 48 0 0 1 20.66 64.56" stroke="#B086FE"/><path d="M20.62 65.06A48 48 0 0 1 20.94 62.05" stroke="#B087FE"/><path d="M20.87 62.55A48 48 0 0 1 21.34 59.56" stroke="#B188FE"/><path d="M21.25 60.05A48 48 0 0 1 21.88 57.09" stroke="#B188FE"/><path d="M21.76 57.58A48 48 0 0 1 22.54 54.66" stroke="#B289FF"/><path d="M22.40 55.14A48 48 0 0 1 23.33 52.26" stroke="#B38AFF"/><path d="M23.16 52.73A48 48 0 0 1 24.25 49.91" stroke="#B38BFF"/><path d="M24.05 50.37A48 48 0 0 1 25.07 48.06" stroke="#B48CFF"/></g><circle cx="68.50" cy="20.50" r="4.5" fill="#7B3FF2"/><circle cx="25.07" cy="48.06" r="4.5" fill="#B48CFF"/></g><text x="68.5" y="82.6" text-anchor="middle" class="ring-num" font-size="40">82</text></svg>
+    <p><span class="pts"><span class="pts__n">148</span> <span class="nw">Focus Points</span></span><span class="sub"><span class="nw">1h 52m focused</span><span class="sep"> · </span><span class="nw">2h studied</span></span></p></div>
+    <div class="tl"><svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="tlg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2246"/><stop offset="1" stop-color="#0e0a1a"/></linearGradient><radialGradient id="tll" cx=".12" cy=".05" r=".55"><stop offset="0" stop-color="#B48CFF" stop-opacity=".22"/><stop offset="1" stop-color="#B48CFF" stop-opacity="0"/></radialGradient></defs><rect width="160" height="90" fill="url(#tlg)"/><rect class="tl-lamp" width="160" height="90" fill="url(#tll)"/><rect x="14" y="28" width="28" height="34" rx="2" fill="#4a3f66"/><rect x="18" y="33" width="4" height="12" fill="rgba(255,255,255,.32)"/><rect x="23" y="35" width="5" height="10" fill="#2b2246"/><rect x="29" y="34" width="4" height="11" fill="rgba(255,255,255,.2)"/><rect x="18" y="48" width="20" height="2" fill="#2b2246"/><rect x="120" y="14" width="28" height="24" rx="2" fill="#4a3f66" opacity=".7"/><rect class="tl-sky" x="120" y="14" width="28" height="24" rx="2" fill="#a88bf0" opacity=".3"/><path d="M134 14v24M120 26h28" stroke="#2b2246" stroke-width="1.6"/><g class="tl-face"><circle cx="80" cy="42" r="11.5" fill="rgba(255,255,255,.75)"/></g><path d="M57 76c0-12 10-19 23-19s23 7 23 19z" fill="rgba(255,255,255,.75)"/><rect y="74" width="160" height="16" fill="#2b2148"/><rect x="112" y="63" width="26" height="11" rx="2" fill="rgba(255,255,255,.35)"/><rect class="tl-off" width="160" height="90" fill="#07040d" opacity="0"/></svg><span class="tl__chip num">Time-lapse · 0:30</span></div>
+    <div class="tl-bar"><div class="focusbar" aria-hidden="true"><i style="flex:3;background:#4A2A86"></i><i style="flex:44;background:var(--violet)"></i><i style="flex:2;background:#4A2A86"></i><i style="flex:30;background:var(--violet)"></i><i style="flex:10;background:transparent"></i><i style="flex:38;background:var(--violet)"></i><i style="flex:3;background:#4A2A86"></i></div><i class="tl__play" aria-hidden="true"></i></div>
+    <ul class="key"><li><i style="background:var(--violet)"></i><span>Focused</span><span class="num">1h 52m</span></li><li><i style="background:#4A2A86"></i><span>Distracted or away</span><span class="num">8m</span></li><li><i style="background:transparent;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)"></i><span>Break</span><span class="num">10m</span></li><li class="no-mid"><i style="background:rgba(255,255,255,.12)"></i><span>Too dark or unclear</span><span class="num">Not scored</span></li></ul>
+    <p class="big"><span class="num" data-count-reveal="93" data-suffix="%">93%</span><span class="muted">of studied time on task</span></p>
+  </div>
+  </div>
+</div></section>
 
-<section id="groups" class="split">
-  <div>
-    <p class="eyebrow">Study groups</p>
-    <h2>Compete with<br>your <em>study group.</em></h2>
-    <p class="lead">Create a group, invite friends with a code and compete on a weekly leaderboard that resets every
-    Monday.</p>
-    <ul class="checks">
-      <li>Published sessions are recalculated on our server before they count toward the leaderboard.</li>
-      <li>Members see your username, study time and Focus Points. Your video is never shared.</li>
+<section id="groups" style="--hm: 2" aria-labelledby="groups-h"><div class="wrap grid split g2m">
+  <div class="split__text" data-reveal>
+    <h2 id="groups-h">Kairos study groups and their weekly board</h2>
+    <p class="lead" style="margin-top:var(--s-4)">Create a group, invite friends with a code or a link, and compete on a
+    board that resets every Monday.</p>
+    <ul class="group-facts">
+      <li>Published sessions are rescored on our server before they count.</li>
+      <li>Members see your username, study time and Focus Points, never your video.</li>
       <li>Groups are optional. Every study feature works without an account.</li>
     </ul>
   </div>
-  <div class="board lit" role="img" aria-label="An example weekly leaderboard: maya first with 938 points, you second with 709, jules third with 602, then devon and sam">
-    <div class="group"><span class="badge glass" aria-hidden="true">📚</span><b>Orgo Study Group</b><span>5 of 30 people</span></div>
-    <div class="seg" aria-hidden="true"><span class="on">This week</span><span>Last week</span></div>
-    <p class="resets">Resets Monday</p>
-    <ol class="podium">
-      <li class="glass clear"><span class="place rounded">2</span><span class="who">You</span><span class="p">709 pts</span></li>
-      <li class="glass first"><span class="place rounded">1</span><span class="who">@maya</span><span class="p">938 pts</span></li>
-      <li class="glass clear"><span class="place rounded">3</span><span class="who">@jules</span><span class="p">602 pts</span></li>
-    </ol>
-    <ol class="rows glass clear">
-      <li><span class="place rounded">4</span><span class="who">@devon<span class="owner">OWNER</span><small>5h 15m focused · 4 sessions</small></span><span class="p">425 pts</span></li>
-      <li><span class="place rounded">5</span><span class="who">@sam<small>4h 10m focused · 3 sessions</small></span><span class="p">300 pts</span></li>
-    </ol>
-    <p class="example">Example leaderboard. Points reflect focused minutes and Focus Score.</p>
+  <div class="split__art board" data-reveal data-ui>
+    <div class="group"><span class="group__badge" aria-hidden="true">📚</span><span class="group__name">Orgo Study Group</span>
+    <span class="group__count">6 of 30 people</span></div>
+    <div class="seg" role="group" aria-label="Which week" data-week="this"><span class="seg__thumb" aria-hidden="true"></span>
+    <button type="button" class="seg__btn" data-week="this" aria-pressed="true">This week</button>
+    <button type="button" class="seg__btn" data-week="last" aria-pressed="false">Last week</button></div>
+    <div class="board__body" role="img" aria-label="An example weekly leaderboard, this week: maya first with 938 points, you second with 709, jules third with 602, then devon and sam; priya has no sessions yet"><p class="resets">Resets Monday</p><ol class="podium"><li class="card"><span class="place">2</span><span class="who">You</span><span class="p num">709 pts</span></li><li class="card card--lit first"><span class="place">1</span><span class="who">@maya</span><span class="p num">938 pts</span></li><li class="card"><span class="place">3</span><span class="who">@jules</span><span class="p num">602 pts</span></li></ol><ol class="rows card"><li><span class="place">4</span><span class="who">@devon<span class="owner">Owner</span><small>5h 15m focused · 4 sessions</small></span><span class="p num">425 pts</span></li><li><span class="place">5</span><span class="who">@sam<small>4h 10m focused · 3 sessions</small></span><span class="p num">300 pts</span></li><li class="phone-only"><span class="place">–</span><span class="who">@priya<small>No sessions yet</small></span><span class="p num"></span></li></ol></div>
+    <p class="sr-only" aria-live="polite"></p>
   </div>
-</section>
+</div></section>
 
-<section class="split">
-  <div>
-    <p class="eyebrow">Privacy</p>
-    <h2>Private by design.</h2>
-    <p class="lead">Kairos collects as little as possible. Without an account, nothing leaves your iPhone.</p>
+<section id="privacy" style="--hm: 1" aria-labelledby="privacy-h"><div class="wrap grid split">
+  <div class="split__text" data-reveal>
+    <h2 id="privacy-h">Kairos keeps your video on your iPhone</h2>
+    <p class="lead" style="margin-top:var(--s-4)">Kairos collects as little as possible. Without an account, nothing
+    leaves your iPhone.</p>
+    <ul class="privacy">
+      <li><strong>Camera only, never the microphone.</strong> Kairos has no access to audio.</li>
+      <li><strong>Works without an account.</strong> Record and score every session signed out.</li>
+      <li><strong>No ads, analytics or tracking.</strong> Kairos has none of them in the app.</li>
+      <li><strong>Delete it all.</strong> Delete account removes everything you uploaded.</li>
+    </ul>
   </div>
-  <ul class="checks">
-    <li><strong>Video stays on your iPhone</strong> unless you share it.</li>
-    <li><strong>No microphone access.</strong> Kairos uses the camera only.</li>
-    <li><strong>No account required</strong> to record and score sessions.</li>
-    <li><strong>No ads, analytics or tracking.</strong></li>
-    <li><strong>Private sharing options:</strong> blur the background or share a score card only.</li>
-  </ul>
-</section>
+  <ul class="split__art frames" data-reveal data-ui role="img" aria-label="The three ways to share a session privately: the time-lapse with the background blurred, in purple duotone, or the score card only"><li class="frame"><div class="frame__box"><svg viewBox="0 0 90 160" aria-hidden="true"><defs><linearGradient id="fbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2246"/><stop offset="1" stop-color="#0e0a1a"/></linearGradient><filter id="fbb" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3.2"/></filter></defs><g filter="url(#fbb)"><rect width="90" height="160" fill="url(#fbg)"/><rect x="6" y="18" width="22" height="64" rx="2" fill="#4a3f66"/><rect x="62" y="24" width="22" height="58" rx="2" fill="#4a3f66"/><rect x="10" y="26" width="4" height="22" fill="rgba(255,255,255,.35)"/><rect x="16" y="30" width="5" height="18" fill="#2b2246"/><rect x="66" y="34" width="5" height="20" fill="rgba(255,255,255,.35)"/></g><circle cx="45" cy="78" r="13" fill="rgba(255,255,255,.75)"/><path d="M19 122c0-15 11.6-24 26-24s26 9 26 24z" fill="rgba(255,255,255,.75)"/><rect y="122" width="90" height="38" fill="#2b2148"/></svg></div><span class="cap">Blur background</span></li><li class="frame"><div class="frame__box"><svg viewBox="0 0 90 160" aria-hidden="true"><defs><linearGradient id="fdg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a1d78"/><stop offset="1" stop-color="#1d0c42"/></linearGradient></defs><rect width="90" height="160" fill="url(#fdg)"/><rect x="6" y="18" width="22" height="64" rx="2" fill="#5a35a6"/><rect x="62" y="24" width="22" height="58" rx="2" fill="#5a35a6"/><rect x="10" y="26" width="4" height="22" fill="#7b54c9"/><rect x="16" y="30" width="5" height="18" fill="#3a1d78"/><rect x="66" y="34" width="5" height="20" fill="#7b54c9"/><circle cx="45" cy="78" r="13" fill="#c9a9ff"/><path d="M19 122c0-15 11.6-24 26-24s26 9 26 24z" fill="#c9a9ff"/><rect y="122" width="90" height="38" fill="#3a1d78"/></svg></div><span class="cap">Purple duotone</span></li><li class="frame"><div class="frame__box"><div class="frame__card"><svg class="frame-ring" viewBox="0 0 98 98" aria-hidden="true"><defs><filter id="share-blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3.3"/></filter></defs><circle cx="49.0" cy="49.0" r="30" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="6"/><g><g filter="url(#share-blur)" opacity=".6"><g fill="none" stroke-width="6"><path d="M49.00 19.00A30 30 0 0 1 50.89 19.06" stroke="#7B3FF2"/><path d="M50.58 19.04A30 30 0 0 1 52.46 19.20" stroke="#7C40F2"/><path d="M52.15 19.17A30 30 0 0 1 54.02 19.42" stroke="#7C41F2"/><path d="M53.71 19.37A30 30 0 0 1 55.57 19.73" stroke="#7D42F2"/><path d="M55.26 19.66A30 30 0 0 1 57.10 20.11" stroke="#7E43F3"/><path d="M56.80 20.03A30 30 0 0 1 58.61 20.58" stroke="#7E43F3"/><path d="M58.31 20.48A30 30 0 0 1 60.09 21.12" stroke="#7F44F3"/><path d="M59.79 21.01A30 30 0 0 1 61.54 21.74" stroke="#7F45F3"/><path d="M61.25 21.61A30 30 0 0 1 62.95 22.44" stroke="#8046F3"/><path d="M62.67 22.30A30 30 0 0 1 64.33 23.21" stroke="#8146F3"/><path d="M64.06 23.05A30 30 0 0 1 65.66 24.05" stroke="#8147F3"/><path d="M65.40 23.88A30 30 0 0 1 66.95 24.96" stroke="#8248F4"/><path d="M66.70 24.77A30 30 0 0 1 68.19 25.94" stroke="#8249F4"/><path d="M67.94 25.74A30 30 0 0 1 69.37 26.98" stroke="#834AF4"/><path d="M69.14 26.77A30 30 0 0 1 70.50 28.08" stroke="#834AF4"/><path d="M70.28 27.85A30 30 0 0 1 71.57 29.24" stroke="#844BF4"/><path d="M71.36 29.00A30 30 0 0 1 72.58 30.45" stroke="#854CF4"/><path d="M72.38 30.21A30 30 0 0 1 73.52 31.72" stroke="#854DF4"/><path d="M73.34 31.46A30 30 0 0 1 74.39 33.03" stroke="#864EF4"/><path d="M74.23 32.76A30 30 0 0 1 75.20 34.38" stroke="#864EF5"/><path d="M75.04 34.11A30 30 0 0 1 75.93 35.78" stroke="#874FF5"/><path d="M75.79 35.50A30 30 0 0 1 76.59 37.22" stroke="#8850F5"/><path d="M76.46 36.93A30 30 0 0 1 77.17 38.68" stroke="#8851F5"/><path d="M77.06 38.39A30 30 0 0 1 77.67 40.18" stroke="#8951F5"/><path d="M77.58 39.88A30 30 0 0 1 78.10 41.69" stroke="#8952F5"/><path d="M78.02 41.39A30 30 0 0 1 78.44 43.23" stroke="#8A53F5"/><path d="M78.38 42.93A30 30 0 0 1 78.70 44.79" stroke="#8A54F6"/><path d="M78.66 44.48A30 30 0 0 1 78.88 46.36" stroke="#8B55F6"/><path d="M78.85 46.04A30 30 0 0 1 78.98 47.93" stroke="#8C55F6"/><path d="M78.97 47.62A30 30 0 0 1 79.00 49.51" stroke="#8C56F6"/><path d="M79.00 49.19A30 30 0 0 1 78.93 51.08" stroke="#8D57F6"/><path d="M78.95 50.77A30 30 0 0 1 78.78 52.65" stroke="#8D58F6"/><path d="M78.81 52.34A30 30 0 0 1 78.54 54.21" stroke="#8E59F6"/><path d="M78.60 53.90A30 30 0 0 1 78.23 55.76" stroke="#8E59F6"/><path d="M78.30 55.45A30 30 0 0 1 77.83 57.28" stroke="#8F5AF7"/><path d="M77.92 56.98A30 30 0 0 1 77.36 58.79" stroke="#905BF7"/><path d="M77.46 58.49A30 30 0 0 1 76.81 60.26" stroke="#905CF7"/><path d="M76.92 59.97A30 30 0 0 1 76.17 61.71" stroke="#915CF7"/><path d="M76.31 61.42A30 30 0 0 1 75.47 63.12" stroke="#915DF7"/><path d="M75.62 62.84A30 30 0 0 1 74.69 64.49" stroke="#925EF7"/><path d="M74.85 64.22A30 30 0 0 1 73.84 65.82" stroke="#935FF7"/><path d="M74.02 65.56A30 30 0 0 1 72.92 67.10" stroke="#9360F8"/><path d="M73.11 66.85A30 30 0 0 1 71.94 68.33" stroke="#9460F8"/><path d="M72.14 68.09A30 30 0 0 1 70.89 69.51" stroke="#9461F8"/><path d="M71.10 69.28A30 30 0 0 1 69.78 70.64" stroke="#9562F8"/><path d="M70.01 70.42A30 30 0 0 1 68.62 71.70" stroke="#9563F8"/><path d="M68.85 71.49A30 30 0 0 1 67.40 72.70" stroke="#9664F8"/><path d="M67.64 72.50A30 30 0 0 1 66.13 73.63" stroke="#9764F8"/><path d="M66.38 73.45A30 30 0 0 1 64.81 74.50" stroke="#9765F8"/><path d="M65.07 74.33A30 30 0 0 1 63.45 75.29" stroke="#9866F9"/><path d="M63.72 75.14A30 30 0 0 1 62.05 76.02" stroke="#9867F9"/><path d="M62.33 75.88A30 30 0 0 1 60.61 76.66" stroke="#9967F9"/><path d="M60.90 76.54A30 30 0 0 1 59.14 77.24" stroke="#9A68F9"/><path d="M59.43 77.13A30 30 0 0 1 57.64 77.73" stroke="#9A69F9"/><path d="M57.94 77.64A30 30 0 0 1 56.12 78.14" stroke="#9B6AF9"/><path d="M56.42 78.07A30 30 0 0 1 54.58 78.48" stroke="#9B6BF9"/><path d="M54.89 78.42A30 30 0 0 1 53.02 78.73" stroke="#9C6BF9"/><path d="M53.33 78.69A30 30 0 0 1 51.45 78.90" stroke="#9C6CFA"/><path d="M51.77 78.87A30 30 0 0 1 49.88 78.99" stroke="#9D6DFA"/><path d="M50.19 78.98A30 30 0 0 1 48.30 78.99" stroke="#9E6EFA"/><path d="M48.62 79.00A30 30 0 0 1 46.73 78.91" stroke="#9E6FFA"/><path d="M47.04 78.94A30 30 0 0 1 45.16 78.75" stroke="#9F6FFA"/><path d="M45.47 78.79A30 30 0 0 1 43.60 78.51" stroke="#9F70FA"/><path d="M43.91 78.56A30 30 0 0 1 42.06 78.19" stroke="#A071FA"/><path d="M42.36 78.26A30 30 0 0 1 40.53 77.78" stroke="#A172FB"/><path d="M40.83 77.87A30 30 0 0 1 39.03 77.30" stroke="#A172FB"/><path d="M39.33 77.40A30 30 0 0 1 37.56 76.73" stroke="#A273FB"/><path d="M37.85 76.85A30 30 0 0 1 36.12 76.09" stroke="#A274FB"/><path d="M36.40 76.23A30 30 0 0 1 34.71 75.38" stroke="#A375FB"/><path d="M34.99 75.53A30 30 0 0 1 33.34 74.59" stroke="#A376FB"/><path d="M33.61 74.75A30 30 0 0 1 32.02 73.73" stroke="#A476FB"/><path d="M32.28 73.91A30 30 0 0 1 30.74 72.81" stroke="#A577FB"/><path d="M31.00 73.00A30 30 0 0 1 29.52 71.81" stroke="#A578FC"/><path d="M29.76 72.02A30 30 0 0 1 28.35 70.76" stroke="#A679FC"/><path d="M28.58 70.97A30 30 0 0 1 27.23 69.64" stroke="#A67AFC"/><path d="M27.45 69.87A30 30 0 0 1 26.18 68.47" stroke="#A77AFC"/><path d="M26.38 68.71A30 30 0 0 1 25.19 67.25" stroke="#A77BFC"/><path d="M25.38 67.49A30 30 0 0 1 24.26 65.97" stroke="#A87CFC"/><path d="M24.44 66.23A30 30 0 0 1 23.40 64.64" stroke="#A97DFC"/><path d="M23.57 64.91A30 30 0 0 1 22.62 63.28" stroke="#A97DFD"/><path d="M22.77 63.55A30 30 0 0 1 21.90 61.87" stroke="#AA7EFD"/><path d="M22.04 62.15A30 30 0 0 1 21.26 60.43" stroke="#AA7FFD"/><path d="M21.38 60.72A30 30 0 0 1 20.70 58.96" stroke="#AB80FD"/><path d="M20.81 59.25A30 30 0 0 1 20.22 57.46" stroke="#AC81FD"/><path d="M20.31 57.76A30 30 0 0 1 19.81 55.93" stroke="#AC81FD"/><path d="M19.89 56.24A30 30 0 0 1 19.49 54.39" stroke="#AD82FD"/><path d="M19.55 54.70A30 30 0 0 1 19.25 52.83" stroke="#AD83FD"/><path d="M19.29 53.14A30 30 0 0 1 19.09 51.26" stroke="#AE84FE"/><path d="M19.11 51.57A30 30 0 0 1 19.01 49.69" stroke="#AE85FE"/><path d="M19.02 50.00A30 30 0 0 1 19.01 48.11" stroke="#AF85FE"/><path d="M19.01 48.42A30 30 0 0 1 19.10 46.53" stroke="#B086FE"/><path d="M19.08 46.85A30 30 0 0 1 19.27 44.97" stroke="#B087FE"/><path d="M19.23 45.28A30 30 0 0 1 19.53 43.41" stroke="#B188FE"/><path d="M19.47 43.72A30 30 0 0 1 19.86 41.87" stroke="#B188FE"/><path d="M19.79 42.17A30 30 0 0 1 20.27 40.35" stroke="#B289FF"/><path d="M20.19 40.65A30 30 0 0 1 20.77 38.85" stroke="#B38AFF"/><path d="M20.66 39.15A30 30 0 0 1 21.34 37.38" stroke="#B38BFF"/><path d="M21.22 37.67A30 30 0 0 1 21.86 36.23" stroke="#B48CFF"/></g><circle cx="49.00" cy="19.00" r="3.0" fill="#7B3FF2"/><circle cx="21.86" cy="36.23" r="3.0" fill="#B48CFF"/></g></g><g><g fill="none" stroke-width="6"><path d="M49.00 19.00A30 30 0 0 1 50.89 19.06" stroke="#7B3FF2"/><path d="M50.58 19.04A30 30 0 0 1 52.46 19.20" stroke="#7C40F2"/><path d="M52.15 19.17A30 30 0 0 1 54.02 19.42" stroke="#7C41F2"/><path d="M53.71 19.37A30 30 0 0 1 55.57 19.73" stroke="#7D42F2"/><path d="M55.26 19.66A30 30 0 0 1 57.10 20.11" stroke="#7E43F3"/><path d="M56.80 20.03A30 30 0 0 1 58.61 20.58" stroke="#7E43F3"/><path d="M58.31 20.48A30 30 0 0 1 60.09 21.12" stroke="#7F44F3"/><path d="M59.79 21.01A30 30 0 0 1 61.54 21.74" stroke="#7F45F3"/><path d="M61.25 21.61A30 30 0 0 1 62.95 22.44" stroke="#8046F3"/><path d="M62.67 22.30A30 30 0 0 1 64.33 23.21" stroke="#8146F3"/><path d="M64.06 23.05A30 30 0 0 1 65.66 24.05" stroke="#8147F3"/><path d="M65.40 23.88A30 30 0 0 1 66.95 24.96" stroke="#8248F4"/><path d="M66.70 24.77A30 30 0 0 1 68.19 25.94" stroke="#8249F4"/><path d="M67.94 25.74A30 30 0 0 1 69.37 26.98" stroke="#834AF4"/><path d="M69.14 26.77A30 30 0 0 1 70.50 28.08" stroke="#834AF4"/><path d="M70.28 27.85A30 30 0 0 1 71.57 29.24" stroke="#844BF4"/><path d="M71.36 29.00A30 30 0 0 1 72.58 30.45" stroke="#854CF4"/><path d="M72.38 30.21A30 30 0 0 1 73.52 31.72" stroke="#854DF4"/><path d="M73.34 31.46A30 30 0 0 1 74.39 33.03" stroke="#864EF4"/><path d="M74.23 32.76A30 30 0 0 1 75.20 34.38" stroke="#864EF5"/><path d="M75.04 34.11A30 30 0 0 1 75.93 35.78" stroke="#874FF5"/><path d="M75.79 35.50A30 30 0 0 1 76.59 37.22" stroke="#8850F5"/><path d="M76.46 36.93A30 30 0 0 1 77.17 38.68" stroke="#8851F5"/><path d="M77.06 38.39A30 30 0 0 1 77.67 40.18" stroke="#8951F5"/><path d="M77.58 39.88A30 30 0 0 1 78.10 41.69" stroke="#8952F5"/><path d="M78.02 41.39A30 30 0 0 1 78.44 43.23" stroke="#8A53F5"/><path d="M78.38 42.93A30 30 0 0 1 78.70 44.79" stroke="#8A54F6"/><path d="M78.66 44.48A30 30 0 0 1 78.88 46.36" stroke="#8B55F6"/><path d="M78.85 46.04A30 30 0 0 1 78.98 47.93" stroke="#8C55F6"/><path d="M78.97 47.62A30 30 0 0 1 79.00 49.51" stroke="#8C56F6"/><path d="M79.00 49.19A30 30 0 0 1 78.93 51.08" stroke="#8D57F6"/><path d="M78.95 50.77A30 30 0 0 1 78.78 52.65" stroke="#8D58F6"/><path d="M78.81 52.34A30 30 0 0 1 78.54 54.21" stroke="#8E59F6"/><path d="M78.60 53.90A30 30 0 0 1 78.23 55.76" stroke="#8E59F6"/><path d="M78.30 55.45A30 30 0 0 1 77.83 57.28" stroke="#8F5AF7"/><path d="M77.92 56.98A30 30 0 0 1 77.36 58.79" stroke="#905BF7"/><path d="M77.46 58.49A30 30 0 0 1 76.81 60.26" stroke="#905CF7"/><path d="M76.92 59.97A30 30 0 0 1 76.17 61.71" stroke="#915CF7"/><path d="M76.31 61.42A30 30 0 0 1 75.47 63.12" stroke="#915DF7"/><path d="M75.62 62.84A30 30 0 0 1 74.69 64.49" stroke="#925EF7"/><path d="M74.85 64.22A30 30 0 0 1 73.84 65.82" stroke="#935FF7"/><path d="M74.02 65.56A30 30 0 0 1 72.92 67.10" stroke="#9360F8"/><path d="M73.11 66.85A30 30 0 0 1 71.94 68.33" stroke="#9460F8"/><path d="M72.14 68.09A30 30 0 0 1 70.89 69.51" stroke="#9461F8"/><path d="M71.10 69.28A30 30 0 0 1 69.78 70.64" stroke="#9562F8"/><path d="M70.01 70.42A30 30 0 0 1 68.62 71.70" stroke="#9563F8"/><path d="M68.85 71.49A30 30 0 0 1 67.40 72.70" stroke="#9664F8"/><path d="M67.64 72.50A30 30 0 0 1 66.13 73.63" stroke="#9764F8"/><path d="M66.38 73.45A30 30 0 0 1 64.81 74.50" stroke="#9765F8"/><path d="M65.07 74.33A30 30 0 0 1 63.45 75.29" stroke="#9866F9"/><path d="M63.72 75.14A30 30 0 0 1 62.05 76.02" stroke="#9867F9"/><path d="M62.33 75.88A30 30 0 0 1 60.61 76.66" stroke="#9967F9"/><path d="M60.90 76.54A30 30 0 0 1 59.14 77.24" stroke="#9A68F9"/><path d="M59.43 77.13A30 30 0 0 1 57.64 77.73" stroke="#9A69F9"/><path d="M57.94 77.64A30 30 0 0 1 56.12 78.14" stroke="#9B6AF9"/><path d="M56.42 78.07A30 30 0 0 1 54.58 78.48" stroke="#9B6BF9"/><path d="M54.89 78.42A30 30 0 0 1 53.02 78.73" stroke="#9C6BF9"/><path d="M53.33 78.69A30 30 0 0 1 51.45 78.90" stroke="#9C6CFA"/><path d="M51.77 78.87A30 30 0 0 1 49.88 78.99" stroke="#9D6DFA"/><path d="M50.19 78.98A30 30 0 0 1 48.30 78.99" stroke="#9E6EFA"/><path d="M48.62 79.00A30 30 0 0 1 46.73 78.91" stroke="#9E6FFA"/><path d="M47.04 78.94A30 30 0 0 1 45.16 78.75" stroke="#9F6FFA"/><path d="M45.47 78.79A30 30 0 0 1 43.60 78.51" stroke="#9F70FA"/><path d="M43.91 78.56A30 30 0 0 1 42.06 78.19" stroke="#A071FA"/><path d="M42.36 78.26A30 30 0 0 1 40.53 77.78" stroke="#A172FB"/><path d="M40.83 77.87A30 30 0 0 1 39.03 77.30" stroke="#A172FB"/><path d="M39.33 77.40A30 30 0 0 1 37.56 76.73" stroke="#A273FB"/><path d="M37.85 76.85A30 30 0 0 1 36.12 76.09" stroke="#A274FB"/><path d="M36.40 76.23A30 30 0 0 1 34.71 75.38" stroke="#A375FB"/><path d="M34.99 75.53A30 30 0 0 1 33.34 74.59" stroke="#A376FB"/><path d="M33.61 74.75A30 30 0 0 1 32.02 73.73" stroke="#A476FB"/><path d="M32.28 73.91A30 30 0 0 1 30.74 72.81" stroke="#A577FB"/><path d="M31.00 73.00A30 30 0 0 1 29.52 71.81" stroke="#A578FC"/><path d="M29.76 72.02A30 30 0 0 1 28.35 70.76" stroke="#A679FC"/><path d="M28.58 70.97A30 30 0 0 1 27.23 69.64" stroke="#A67AFC"/><path d="M27.45 69.87A30 30 0 0 1 26.18 68.47" stroke="#A77AFC"/><path d="M26.38 68.71A30 30 0 0 1 25.19 67.25" stroke="#A77BFC"/><path d="M25.38 67.49A30 30 0 0 1 24.26 65.97" stroke="#A87CFC"/><path d="M24.44 66.23A30 30 0 0 1 23.40 64.64" stroke="#A97DFC"/><path d="M23.57 64.91A30 30 0 0 1 22.62 63.28" stroke="#A97DFD"/><path d="M22.77 63.55A30 30 0 0 1 21.90 61.87" stroke="#AA7EFD"/><path d="M22.04 62.15A30 30 0 0 1 21.26 60.43" stroke="#AA7FFD"/><path d="M21.38 60.72A30 30 0 0 1 20.70 58.96" stroke="#AB80FD"/><path d="M20.81 59.25A30 30 0 0 1 20.22 57.46" stroke="#AC81FD"/><path d="M20.31 57.76A30 30 0 0 1 19.81 55.93" stroke="#AC81FD"/><path d="M19.89 56.24A30 30 0 0 1 19.49 54.39" stroke="#AD82FD"/><path d="M19.55 54.70A30 30 0 0 1 19.25 52.83" stroke="#AD83FD"/><path d="M19.29 53.14A30 30 0 0 1 19.09 51.26" stroke="#AE84FE"/><path d="M19.11 51.57A30 30 0 0 1 19.01 49.69" stroke="#AE85FE"/><path d="M19.02 50.00A30 30 0 0 1 19.01 48.11" stroke="#AF85FE"/><path d="M19.01 48.42A30 30 0 0 1 19.10 46.53" stroke="#B086FE"/><path d="M19.08 46.85A30 30 0 0 1 19.27 44.97" stroke="#B087FE"/><path d="M19.23 45.28A30 30 0 0 1 19.53 43.41" stroke="#B188FE"/><path d="M19.47 43.72A30 30 0 0 1 19.86 41.87" stroke="#B188FE"/><path d="M19.79 42.17A30 30 0 0 1 20.27 40.35" stroke="#B289FF"/><path d="M20.19 40.65A30 30 0 0 1 20.77 38.85" stroke="#B38AFF"/><path d="M20.66 39.15A30 30 0 0 1 21.34 37.38" stroke="#B38BFF"/><path d="M21.22 37.67A30 30 0 0 1 21.86 36.23" stroke="#B48CFF"/></g><circle cx="49.00" cy="19.00" r="3.0" fill="#7B3FF2"/><circle cx="21.86" cy="36.23" r="3.0" fill="#B48CFF"/></g><text x="49.0" y="59.6" text-anchor="middle" class="ring-num" font-size="30">82</text></svg></div></div><span class="cap">Score card only</span></li></ul>
+</div></section>
 
-<div class="final">
-  <img class="hero" src="logo.png" alt="Kairos app icon: a glass ring with one bright point of light">
-  <h2>Measure your next<br>study session.</h2>
-  <p class="lead">Kairos is free on iPhone during the beta.</p>
-  <div class="ctas"><a class="join" href="https://testflight.apple.com/join/U346EgSp" data-join>Join the beta</a></div>
-  <p class="small">Free on TestFlight. Requires iOS 26 or later. <a href="beta/">How to join</a></p>
-</div>
-
-<footer><span>Kairos, a study app by Aiden Jia.</span><span><a href="mailto:kairos.support101@gmail.com">kairos.support101@gmail.com</a></span><a href="support/">Support</a>
-<a href="privacy/">Privacy</a><a href="terms/">Terms</a></footer>
 </main>
+<footer class="closing" id="contact" style="--hm: 1"><div class="wrap">
+  <div class="close" data-reveal>
+    <img width="64" height="64" src="logo.png" alt="Kairos app icon: a glass ring with one bright point of light">
+    <h2>Track focus, not hours.</h2>
+    <p class="lead">Kairos is free on iPhone during the beta. Requires iOS 26 or later.</p>
+    <div class="btn-row"><a class="btn btn--primary" href="https://testflight.apple.com/join/U346EgSp" data-join="beta/">Join the beta</a></div>
+    <p class="note"><a href="beta/">How to join the beta</a></p>
+  </div>
+  <div class="foot"><div class="foot-row"><a class="brand" href="./"><img src="logo.png" alt="" width="30" height="30">Kairos</a><nav class="foot-links" aria-label="Footer"><a href="support/">Support</a><a href="privacy/">Privacy</a><a href="terms/">Terms</a><a href="mailto:kairos.support101@gmail.com">kairos.support101@gmail.com</a></nav></div><p class="legal">Kairos, a study app for iPhone by Aiden Jia. © 2026</p></div>
+</div></footer>
 <script>
 (() => {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   for (const el of document.querySelectorAll("[data-count]")) {
-    const to = +el.dataset.count, start = performance.now() + 200;
+    const to = +el.dataset.count, start = performance.now() + 300;
     el.textContent = "0";
     const step = now => {
       const f = Math.min(Math.max((now - start) / 1200, 0), 1);
@@ -344,13 +643,134 @@ section > .lead { margin-bottom: 36px; }
 })();
 </script>
 <script>
+(() => {
+  const els = document.querySelectorAll("[data-reveal]");
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const count = (el) => {
+    const to = +el.dataset.countReveal, suffix = el.dataset.suffix || "";
+    if (still) { el.textContent = to + suffix; return; }
+    const start = performance.now() + 620;
+    const step = (now) => {
+      const f = Math.min(Math.max((now - start) / 800, 0), 1);
+      el.textContent = Math.round(to * (1 - Math.pow(1 - f, 3))) + suffix;
+      if (f < 1) requestAnimationFrame(step);
+    };
+    el.textContent = "0" + suffix;
+    requestAnimationFrame(step);
+  };
+  const show = (el) => { el.classList.add("is-in"); el.querySelectorAll("[data-count-reveal]").forEach(count); };
+  if (!("IntersectionObserver" in window)) { els.forEach(show); return; }
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) { show(e.target); io.unobserve(e.target); }
+  }, { rootMargin: "0px 0px -12% 0px", threshold: 0.12 });
+  els.forEach((el) => io.observe(el));
+  // Loops run only while their section is on screen.
+  const live = new IntersectionObserver((entries) => {
+    for (const e of entries) e.target.classList.toggle("is-live", e.isIntersecting);
+  });
+  els.forEach((el) => live.observe(el));
+})();
+</script>
+<script>
+(() => {
+  const root = document.documentElement;
+  let top = null;
+  const update = () => { const t = scrollY < 8; if (t !== top) { top = t; root.classList.toggle("at-top", t); } };
+  update();
+  addEventListener("scroll", update, { passive: true });
+  if (!("IntersectionObserver" in window)) return;
+  const links = new Map();
+  for (const a of document.querySelectorAll('.nav__links a[href*="#"]')) {
+    const section = a.hash && document.getElementById(a.hash.slice(1));
+    if (section) links.set(section, a);
+  }
+  // A thin band across the middle of the screen: the section crossing it is the one being read.
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) links.get(e.target).classList.toggle("is-current", e.isIntersecting);
+  }, { rootMargin: "-45% 0px -50% 0px" });
+  links.forEach((a, section) => io.observe(section));
+})();
+</script>
+<script>
+(() => {
+  const card = document.querySelector(".hero .score"), light = card && card.querySelector(".sheen i");
+  if (!light || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  let x = 0, y = 0, tx = 0, ty = 0, raf = 0;
+  const frame = () => {
+    x += (tx - x) * 0.14; y += (ty - y) * 0.14;
+    light.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+    raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.4 ? requestAnimationFrame(frame) : 0;
+  };
+  const aim = (e) => { const r = card.getBoundingClientRect(); tx = e.clientX - r.left; ty = e.clientY - r.top; };
+  card.addEventListener("pointerenter", (e) => { aim(e); x = tx; y = ty; card.classList.add("is-lit"); frame(); });
+  card.addEventListener("pointermove", (e) => { aim(e); if (!raf) raf = requestAnimationFrame(frame); });
+  card.addEventListener("pointerleave", () => card.classList.remove("is-lit"));
+})();
+</script>
+<script>
+(() => {
+  const board = document.querySelector(".board"), seg = board && board.querySelector(".seg");
+  if (!seg) return;
+  const weeks = {"this": {"resets": "Resets Monday", "podium": [["You", 709], ["@maya", 938], ["@jules", 602]], "rows": [[4, "@devon", true, "5h 15m focused · 4 sessions", 425], [5, "@sam", false, "4h 10m focused · 3 sessions", 300]], "priya": "No sessions yet", "label": "An example weekly leaderboard, this week: maya first with 938 points, you second with 709, jules third with 602, then devon and sam; priya has no sessions yet", "said": "This week: maya first with 938 points, you second with 709, jules third with 602."}, "last": {"resets": "Final standings", "podium": [["@maya", 874], ["You", 1046], ["@devon", 655]], "rows": [[4, "@jules", false, "6h focused · 5 sessions", 540], [5, "@sam", false, "3h focused · 2 sessions", 216]], "priya": "Joined this week", "label": "An example weekly leaderboard, last week's final standings: you first with 1,046 points, maya second with 874, devon third with 655, then jules and sam; priya joined this week", "said": "Last week: you first with 1,046 points, maya second with 874, devon third with 655."}};
+  const body = board.querySelector(".board__body"), said = board.querySelector(".sr-only");
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const ease = "cubic-bezier(.23, 1, .32, 1)";
+  const pts = (n) => n == null ? "" : n.toLocaleString("en-US") + " pts";
+  let shown = "this", turn = 0;
+  const fill = (key) => {
+    const w = weeks[key];
+    body.setAttribute("aria-label", w.label);
+    body.querySelector(".resets").textContent = w.resets;
+    body.querySelectorAll(".podium > li").forEach((li, i) => {
+      li.querySelector(".who").textContent = w.podium[i][0];
+      li.querySelector(".p").textContent = pts(w.podium[i][1]);
+    });
+    const rows = body.querySelectorAll(".rows > li");
+    w.rows.forEach((r, i) => {
+      const who = rows[i].querySelector(".who");
+      rows[i].querySelector(".place").textContent = r[0];
+      who.textContent = r[1];
+      if (r[2]) { const badge = document.createElement("span"); badge.className = "owner"; badge.textContent = "Owner"; who.append(badge); }
+      const small = document.createElement("small"); small.textContent = r[3]; who.append(small);
+      rows[i].querySelector(".p").textContent = pts(r[4]);
+    });
+    rows[rows.length - 1].querySelector("small").textContent = w.priya;
+  };
+  const rise = (el, delay, duration = 360, y = 10) => el.animate(
+    [{ opacity: 0, transform: `translateY(${y}px)`, filter: "blur(3px)" }, { opacity: 1, transform: "none", filter: "blur(0px)" }],
+    { duration, delay, easing: ease, fill: "backwards" });
+  const show = (key) => {
+    if (key === shown) return;
+    shown = key;
+    const mine = ++turn;
+    seg.dataset.week = key;
+    seg.querySelectorAll(".seg__btn").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.week === key)));
+    said.textContent = weeks[key].said;
+    body.getAnimations({ subtree: true }).forEach((a) => a.cancel());
+    if (still) { fill(key); body.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180 }); return; }
+    body.animate([{ opacity: 1, filter: "blur(0px)" }, { opacity: 0, filter: "blur(4px)" }], { duration: 140, easing: ease, fill: "forwards" })
+      .finished.then(() => {
+        if (mine !== turn) return;
+        fill(key);
+        body.getAnimations().forEach((a) => a.cancel());
+        rise(body.querySelector(".resets"), 0, 260, 4);
+        const podium = body.querySelectorAll(".podium > li");
+        rise(podium[0], 30); rise(podium[2], 70); rise(podium[1], 150, 440, 14);
+        body.querySelectorAll(".rows > li").forEach((li, i) => rise(li, 190 + i * 45, 340, 8));
+      }).catch(() => {});
+  };
+  seg.addEventListener("click", (e) => { const b = e.target.closest(".seg__btn"); if (b) show(b.dataset.week); });
+})();
+</script>
+<script>
 (function () {
   var ua = navigator.userAgent, apps = [[/Instagram/, "Instagram"], [/FBAN|FBAV|FB_IAB/, "Facebook"], [/Snapchat/, "Snapchat"],
     [/musical_ly|Bytedance|TikTok/, "TikTok"], [/LinkedInApp/, "LinkedIn"], [/Twitter/, "X"]], inApp = false;
   for (var i = 0; i < apps.length; i++) if (apps[i][0].test(ua)) inApp = true;
   if (/iPhone|iPod/.test(ua) && !inApp) return;
   var links = document.querySelectorAll("a[data-join]");
-  for (var j = 0; j < links.length; j++) links[j].href = "beta/";
+  for (var j = 0; j < links.length; j++) links[j].href = links[j].getAttribute("data-join");
 })();
 </script>
 </body>
