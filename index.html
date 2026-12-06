@@ -184,7 +184,10 @@ th { color: var(--muted); font-weight: 500; }
 main > section, footer.closing { position: relative; min-height: calc(var(--h, 1) * 100svh); padding: var(--padt) 0 var(--padb);
   overflow: clip; }
 @media (max-width: 1023px) { main > section, footer.closing { min-height: calc(var(--ht, 1) * 100svh); } }
-@media (max-width: 639px) { main > section, footer.closing { min-height: calc(var(--hm, 1) * 100lvh); } }
+/* Dec 6, 2026: on phones a section is as tall as its content, and every gap between blocks is the same, --padb +
+   --padt (144 px). Each section used to fill a screen (two for Focus Score and Groups, one per block, centered), which
+   left gaps from 144 to 436 px at 390 x 844 wherever a block was shorter than the screen. */
+@media (max-width: 639px) { main > section, footer.closing { min-height: 0; } }
 .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; }
 @media (max-width: 639px) { .grid { gap: 12px; } }
 .head { max-width: 760px; }
@@ -389,15 +392,15 @@ footer.closing > .wrap { display: flex; flex-direction: column; gap: var(--s-8);
   .frame { --frame-r: 12px; gap: 8px; }
   .frame .cap { font-size: 13px; }
   .btn-row .btn { flex: 1 1 auto; }
-  /* Dec 4, 2026 (polish): each screen of a two-screen section holds its block in the middle; the text used to sit at
-     the top with a third of the screen empty under it. */
-  .split.g2m { grid-template-rows: repeat(2, minmax(calc(100lvh - var(--padt) - var(--padb)), auto)); row-gap: calc(var(--padt) + var(--padb)); }
-  .split.g2m > .split__text, .split.g2m > .split__art { align-self: center; }
+  /* Dec 6, 2026: the two blocks of Focus Score and Groups sit one section gap apart, like the sections themselves
+     (from Dec 4 to 6 each block had its own full screen, centered in it). */
+  .split.g2m { row-gap: calc(var(--padt) + var(--padb)); }
   .split.g2m > .split__art { margin-top: 0; max-width: none; }
   .timeline { padding: var(--s-5); }
   .group__badge { width: 80px; height: 80px; font-size: 40px; }
   .podium li { padding: 18px 8px; } .podium li.first { padding: 28px 8px; }
   .rows li { padding: 14px 16px; }
+  .hero { padding-bottom: var(--padb); }
   .hero .lead { margin-top: var(--s-4); }
   .hero .btn-row { margin-top: var(--s-5); }
   .hero__art { margin-top: var(--s-5); }
@@ -472,7 +475,7 @@ footer.closing > .wrap { display: flex; flex-direction: column; gap: var(--s-8);
 <header class="nav"><div class="wrap"><a class="skip-link" href="#top">Skip to content</a><a class="brand" href="./"><img src="logo.png" alt="" width="30" height="30">Kairos</a><nav class="nav__links" aria-label="Main"><a href="#how">How it works</a><a href="#score">Focus Score</a><a href="#groups">Groups</a><a href="support/">Support</a></nav><a class="btn btn--primary" href="https://testflight.apple.com/join/U346EgSp" data-join="beta/">Join the beta</a></div></header>
 <main id="top">
 
-<section class="hero" style="--hm: 1" data-enter aria-labelledby="hero-h"><div class="wrap"><div class="hero-text grid">
+<section class="hero" data-enter aria-labelledby="hero-h"><div class="wrap"><div class="hero-text grid">
   <div class="hero__words">
     <h1 id="hero-h" class="rise">A focus tracker for getting things done</h1>
     <p class="lead rise">Kairos records each study session with your iPhone’s front camera and turns it into a
@@ -495,7 +498,7 @@ footer.closing > .wrap { display: flex; flex-direction: column; gap: var(--s-8);
   </div>
 </div></div></section>
 
-<section id="how" style="--hm: 1" aria-labelledby="how-h"><div class="wrap">
+<section id="how" aria-labelledby="how-h"><div class="wrap">
   <div class="head" data-reveal><h2 id="how-h">A Kairos session in three steps</h2>
   <p class="lead">Kairos records and analyzes in the background, then shows how the session went.</p></div>
   <ol class="steps grid" data-reveal>
@@ -508,7 +511,7 @@ footer.closing > .wrap { display: flex; flex-direction: column; gap: var(--s-8);
   </ol>
 </div></section>
 
-<section id="score" style="--hm: 2" aria-labelledby="score-h"><div class="wrap grid split g2m">
+<section id="score" aria-labelledby="score-h"><div class="wrap grid split g2m">
   <div class="split__text" data-reveal>
     <h2 id="score-h">A Focus Score built to be fair</h2>
     <p class="lead" style="margin-top:var(--s-4)">Calculated on your iPhone from where your attention goes. The same
@@ -530,7 +533,7 @@ footer.closing > .wrap { display: flex; flex-direction: column; gap: var(--s-8);
   </div>
 </div></section>
 
-<section id="groups" style="--hm: 2" aria-labelledby="groups-h"><div class="wrap grid split g2m">
+<section id="groups" aria-labelledby="groups-h"><div class="wrap grid split g2m">
   <div class="split__text" data-reveal>
     <h2 id="groups-h">Kairos study groups and their weekly board</h2>
     <p class="lead" style="margin-top:var(--s-4)">Create a group, invite friends with a code or a link, and compete on a
@@ -552,7 +555,7 @@ footer.closing > .wrap { display: flex; flex-direction: column; gap: var(--s-8);
   </div>
 </div></section>
 
-<section id="privacy" style="--hm: 1" aria-labelledby="privacy-h"><div class="wrap grid split">
+<section id="privacy" aria-labelledby="privacy-h"><div class="wrap grid split">
   <div class="split__text" data-reveal>
     <h2 id="privacy-h">Kairos keeps your video on your iPhone</h2>
     <p class="lead" style="margin-top:var(--s-4)">Kairos collects as little as possible. Without an account, nothing
@@ -568,7 +571,7 @@ footer.closing > .wrap { display: flex; flex-direction: column; gap: var(--s-8);
 </div></section>
 
 </main>
-<footer class="closing" id="contact" style="--hm: 1"><div class="wrap">
+<footer class="closing" id="contact"><div class="wrap">
   <div class="close" data-reveal>
     <img width="64" height="64" src="logo.png" alt="Kairos app icon: a glass ring with one bright point of light">
     <h2>Track focus, not hours.</h2>
